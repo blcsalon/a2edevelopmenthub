@@ -92,7 +92,12 @@ export type Category =
   | "Grip & Stage"
   | "Vehicles"
   | "Exterior"
-  | "FX";
+  | "FX"
+  | "Wedding"
+  | "Seaside"
+  | "Volcano"
+  | "Villa"
+  | "Office";
 
 export interface AssetDef {
   id: string;

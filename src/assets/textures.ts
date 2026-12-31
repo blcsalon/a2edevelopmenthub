@@ -19,7 +19,11 @@ export type TexKind =
   | "dirt"
   | "corrugated"
   | "bark"
-  | "stone";
+  | "stone"
+  | "rooftile"
+  | "lava"
+  | "pebble"
+  | "marble";
 
 const cache = new Map<string, THREE.CanvasTexture>();
 
@@ -252,6 +256,102 @@ const DRAW: Record<TexKind, (g: CanvasRenderingContext2D, s: number) => void> = 
       g.bezierCurveTo(x + (r() - 0.5) * 18, s * 0.3, x + (r() - 0.5) * 18, s * 0.7, x + (r() - 0.5) * 10, s);
       g.stroke();
     }
+  },
+  rooftile: (g, s) => {
+    g.fillStyle = "#6a2a18";
+    g.fillRect(0, 0, s, s);
+    const rows = 12;
+    const rh = s / rows;
+    const cols = 8;
+    const cw = s / cols;
+    const r = rng(61);
+    for (let y = 0; y < rows; y++) {
+      const off = y % 2 ? cw / 2 : 0;
+      for (let x = -1; x < cols + 1; x++) {
+        const gr = g.createLinearGradient(0, y * rh, 0, (y + 1) * rh);
+        const h = 14 + r() * 8;
+        gr.addColorStop(0, `hsl(${h}, 55%, ${34 + r() * 8}%)`);
+        gr.addColorStop(0.8, `hsl(${h}, 60%, ${46 + r() * 8}%)`);
+        gr.addColorStop(1, "hsl(12, 50%, 22%)");
+        g.fillStyle = gr;
+        g.fillRect(x * cw + off + 1, y * rh, cw - 2, rh - 1);
+        g.fillStyle = "rgba(0,0,0,0.22)";
+        g.fillRect(x * cw + off + cw / 2 - 1, y * rh, 2, rh - 1);
+      }
+    }
+    speckle(g, s, 2600, "rgba(255,220,180,0.18)", "rgba(0,0,0,0.25)", 2, 8);
+  },
+  lava: (g, s) => {
+    g.fillStyle = "#3a0a02";
+    g.fillRect(0, 0, s, s);
+    const r = rng(83);
+    for (let i = 0; i < 260; i++) {
+      const x = r() * s,
+        y = r() * s,
+        rad = 14 + r() * 56;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      const hot = r();
+      gr.addColorStop(0, hot > 0.6 ? "rgba(255,240,140,0.95)" : hot > 0.25 ? "rgba(255,150,30,0.9)" : "rgba(230,70,10,0.85)");
+      gr.addColorStop(1, "rgba(120,20,0,0)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, rad, 0, 7);
+      g.fill();
+    }
+    for (let i = 0; i < 90; i++) {
+      g.strokeStyle = `rgba(20,4,0,${0.35 + r() * 0.5})`;
+      g.lineWidth = 2 + r() * 7;
+      g.beginPath();
+      let x = r() * s,
+        y = r() * s;
+      g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) {
+        x += (r() - 0.5) * 120;
+        y += (r() - 0.5) * 120;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  },
+  pebble: (g, s) => {
+    g.fillStyle = "#b9ad98";
+    g.fillRect(0, 0, s, s);
+    const r = rng(97);
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = `hsl(${30 + r() * 20}, ${8 + r() * 12}%, ${50 + r() * 30}%)`;
+      g.beginPath();
+      g.ellipse(r() * s, r() * s, 4 + r() * 9, 3 + r() * 6, r() * 3, 0, 7);
+      g.fill();
+    }
+    speckle(g, s, 3000, "rgba(255,255,255,0.2)", "rgba(0,0,0,0.3)", 2, 9);
+  },
+  marble: (g, s) => {
+    g.fillStyle = "#ebe7e0";
+    g.fillRect(0, 0, s, s);
+    const r = rng(101);
+    for (let i = 0; i < 26; i++) {
+      g.strokeStyle = `rgba(${90 + r() * 40},${90 + r() * 40},${100 + r() * 40},${0.08 + r() * 0.18})`;
+      g.lineWidth = 0.6 + r() * 2;
+      g.beginPath();
+      let x = r() * s,
+        y = 0;
+      g.moveTo(x, y);
+      while (y < s) {
+        x += (r() - 0.5) * 60;
+        y += 18 + r() * 40;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(0,0,0,0.22)";
+    g.lineWidth = 2;
+    g.strokeRect(0, 0, s, s);
+    g.beginPath();
+    g.moveTo(s / 2, 0);
+    g.lineTo(s / 2, s);
+    g.moveTo(0, s / 2);
+    g.lineTo(s, s / 2);
+    g.stroke();
   },
   stone: (g, s) => {
     g.fillStyle = "#8b8d8e";

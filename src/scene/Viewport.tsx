@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Grid, Lightformer, OrbitControls, Sky, Stars, TransformControls } from "@react-three/drei";
 import { useStore, spawn } from "../store";
+import { TEMPLATE_VIEWS } from "./packs";
 import { SceneObject } from "./SceneObject";
 import { computeBounds } from "./bounds";
 import { getLive, helperRegistry, objectRegistry, renderApi, viewApi } from "./live";
@@ -88,13 +89,24 @@ function ViewManager() {
   useEffect(() => {
     if (!controls || handled.current === frameToken) return;
     handled.current = frameToken;
-    const objs = useStore.getState().objects.filter((o) => o.model !== "skyline" && o.model !== "ground");
+    const hint = TEMPLATE_VIEWS.get(useStore.getState().templateId ?? "");
+    if (hint) {
+      viewTargets.persp.set(...hint.target);
+      persp.position.set(...hint.pos);
+      if (view === "persp") {
+        controls.target.set(...hint.target);
+        controls.update();
+      }
+      return;
+    }
+    const FAR = ["skyline", "ground", "hills", "ocean", "beach", "volcano", "eruption"];
+    const objs = useStore.getState().objects.filter((o) => !FAR.includes(o.model));
     const c = new THREE.Vector3();
     objs.forEach((o) => c.add(new THREE.Vector3(...o.position)));
     if (objs.length) c.divideScalar(objs.length);
     let r = 0;
     objs.forEach((o) => (r = Math.max(r, c.distanceTo(new THREE.Vector3(...o.position)))));
-    const dist = clamp(r * 1.45 + 6, 9, 110);
+    const dist = clamp(r * 1.45 + 6, 9, 900);
     const dir = new THREE.Vector3(0.55, 0.42, 0.85).normalize();
     c.y = 1;
     viewTargets.persp.copy(c);
@@ -162,7 +174,7 @@ function ViewManager() {
       screenSpacePanning
       maxPolarAngle={Math.PI * 0.495}
       minDistance={0.4}
-      maxDistance={400}
+      maxDistance={1200}
       minZoom={2}
       maxZoom={500}
       zoomSpeed={0.9}

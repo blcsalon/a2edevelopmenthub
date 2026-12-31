@@ -335,6 +335,34 @@ function Hat({ kind, color }: { kind: string; color: string }) {
           <Sp r0={0.01} p={[0.09, -0.08, 0.09]} color="#17181b" />
         </G>
       );
+    case "veil":
+      return (
+        <G p={[0, 0.17, -0.05]}>
+          <Cy rt={0.1} rb={0.1} h={0.012} p={[0, 0.0, 0.05]} color="#e9d9a6" metal={0.8} rough={0.3} />
+          {[-1, 1].map((sx) => (
+            <Sp key={sx} r0={0.018} p={[sx * 0.05, 0.01, 0.1]} color="#fff" rough={0.4} />
+          ))}
+          <mesh position={[0, -0.42, -0.1]} rotation={[0.12, 0, 0]}>
+            <planeGeometry args={[0.46, 1.0, 1, 1]} />
+            <meshStandardMaterial color="#ffffff" transparent opacity={0.34} side={THREE.DoubleSide} roughness={1} depthWrite={false} />
+          </mesh>
+        </G>
+      );
+    case "sunhat":
+      return (
+        <G p={[0, 0.17, 0]}>
+          <Cy rt={0.3} rb={0.32} h={0.012} color="#e6cf9a" rough={1} />
+          <Cy rt={0.1} rb={0.115} h={0.1} p={[0, 0.05, 0]} color="#e6cf9a" rough={1} />
+          <Cy rt={0.117} rb={0.117} h={0.025} p={[0, 0.02, 0]} color={color} rough={0.8} />
+        </G>
+      );
+    case "visor":
+      return (
+        <G p={[0, 0.2, 0]}>
+          <Cy rt={0.105} rb={0.11} h={0.035} color={color} rough={0.7} />
+          <Bx size={[0.17, 0.008, 0.11]} p={[0, -0.01, 0.13]} r={[0.1, 0, 0]} color={color} rough={0.7} />
+        </G>
+      );
     case "helmet":
       return (
         <G p={[0, 0.115, 0.005]}>
@@ -389,6 +417,42 @@ function Held({ kind }: { kind: string }) {
           <Bx size={[0.016, 0.03, 0.08]} p={[0.008, 0.14, 0]} color="#999" metal={0.8} />
         </G>
       );
+    case "bouquet":
+      return (
+        <G p={[0, -0.08, 0.1]}>
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <Sp key={i} r0={0.045} p={[Math.cos(i * 0.9) * 0.05, 0.07 + Math.sin(i * 1.7) * 0.025, Math.sin(i * 0.9) * 0.05]} color={["#fff4f4", "#f6b6c6", "#ffffff", "#e8789a", "#fde4ea", "#ffffff", "#f6b6c6"][i]} rough={0.8} seg={10} />
+          ))}
+          <Sp r0={0.05} p={[0, 0.03, -0.05]} color="#4c8c43" rough={0.9} seg={8} />
+          <Cn r0={0.035} h={0.18} p={[0, -0.04, 0]} r={[Math.PI, 0, 0]} color="#4c8c43" rough={0.9} seg={8} />
+          <Cy rt={0.02} rb={0.02} h={0.03} p={[0, -0.05, 0]} color="#fff" rough={0.5} />
+        </G>
+      );
+    case "camera":
+      return (
+        <G p={[0, -0.07, 0.07]}>
+          <Bx size={[0.14, 0.09, 0.07]} color="#17181b" rough={0.5} />
+          <Cy r0={0.04} h={0.1} p={[0, 0, 0.085]} r={[Math.PI / 2, 0, 0]} color="#0e0f11" rough={0.4} metal={0.4} />
+          <Cy r0={0.033} h={0.01} p={[0, 0, 0.14]} r={[Math.PI / 2, 0, 0]} color="#13213a" rough={0.05} metal={0.9} />
+        </G>
+      );
+    case "champagne":
+      return (
+        <G p={[0, -0.07, 0.04]}>
+          <Cy rt={0.03} rb={0.012} h={0.12} p={[0, 0.07, 0]} color="#f3efc9" rough={0.05} opacity={0.55} />
+          <Cy r0={0.004} h={0.08} p={[0, -0.01, 0]} color="#e8e8e8" rough={0.1} opacity={0.7} />
+          <Cy r0={0.025} h={0.004} p={[0, -0.05, 0]} color="#e8e8e8" rough={0.1} opacity={0.7} />
+        </G>
+      );
+    case "tablet":
+      return <Bx size={[0.2, 0.012, 0.28]} p={[0, -0.06, 0.09]} r={[0.5, 0, 0]} color="#1b1c20" metal={0.6} rough={0.3} />;
+    case "coffee":
+      return (
+        <G p={[0, -0.07, 0.03]}>
+          <Cy rt={0.036} rb={0.027} h={0.09} color="#f2f2f2" rough={0.6} />
+          <Cy rt={0.037} rb={0.037} h={0.02} p={[0, 0.0, 0]} color="#8a5a2b" rough={0.9} />
+        </G>
+      );
     case "umbrella":
       return (
         <G p={[0, -0.04, 0]}>
@@ -412,9 +476,10 @@ export interface FigureProps {
   pose: string;
   speed: number;
   tOffset?: number;
+  outfit?: string;
 }
 
-export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOffset = 0 }: FigureProps) {
+export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOffset = 0, outfit = "casual" }: FigureProps) {
   const w = BUILD[build] ?? 1;
   const ws = 0.55 + 0.45 * w; // shoulder / hip spread
   const refs = useRef<Partial<Record<JK, THREE.Object3D>>>({});
@@ -442,6 +507,11 @@ export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOff
   const skinM = { color: skin, rough: 0.55 };
   const top = { color, rough: 0.8 };
   const pant = { color: pants, rough: 0.85 };
+  const sleeveless = outfit === "swimwear" || outfit === "dress" || outfit === "gown";
+  const sl = sleeveless ? skinM : top;
+  const bareShin = outfit === "swimwear" || outfit === "dress";
+  const shin = bareShin ? skinM : pant;
+  const formal = outfit === "suit" || outfit === "tux";
 
   const Leg = ({ side }: { side: "L" | "R" }) => {
     const sx = side === "L" ? 1 : -1;
@@ -450,8 +520,8 @@ export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOff
         <Sp r0={rLeg * 1.05} {...pant} />
         <Cp r0={rLeg} len={0.47 - rLeg * 2} p={[0, -0.235, 0]} {...pant} />
         <group ref={reg(("kn" + side) as JK)} position={[0, -0.47, 0]}>
-          <Sp r0={rLeg * 0.9} {...pant} />
-          <Cp r0={rLeg * 0.82} len={0.43 - rLeg * 1.64} p={[0, -0.215, 0]} {...pant} />
+          <Sp r0={rLeg * 0.9} {...shin} />
+          <Cp r0={rLeg * 0.82} len={0.43 - rLeg * 1.64} p={[0, -0.215, 0]} {...shin} />
           <group ref={reg(("an" + side) as JK)} position={[0, -0.43, 0]}>
             <Bx size={[0.085 * ws, 0.06, 0.25]} p={[0, -0.03, 0.05]} color="#1c1d21" rough={0.6} />
           </group>
@@ -464,8 +534,8 @@ export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOff
     const sx = side === "L" ? 1 : -1;
     return (
       <group ref={reg(("sh" + side) as JK)} position={[sx * (0.2 * ws + 0.012), 0.17, 0]}>
-        <Sp r0={rLimb * 1.3} {...top} />
-        <Cp r0={rLimb} len={0.3 - rLimb * 2} p={[0, -0.15, 0]} {...top} />
+        <Sp r0={rLimb * 1.3} {...sl} />
+        <Cp r0={rLimb} len={0.3 - rLimb * 2} p={[0, -0.15, 0]} {...sl} />
         <group ref={reg(("el" + side) as JK)} position={[0, -0.3, 0]}>
           <Sp r0={rLimb * 0.95} {...skinM} />
           <Cp r0={rLimb * 0.85} len={0.26 - rLimb * 1.7} p={[0, -0.13, 0]} {...skinM} />
@@ -482,6 +552,23 @@ export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOff
     <group>
       <group ref={reg("hips")} position={[0, 0.96, 0]}>
         <Sp r0={1} s={[0.155 * w * ws, 0.1, 0.1 * w]} {...pant} />
+        {(outfit === "dress" || outfit === "gown") && (
+          <>
+            <mesh position={[0, outfit === "gown" ? -0.4 : -0.2, 0]} castShadow>
+              <cylinderGeometry args={[0.16 * ws * w, outfit === "gown" ? 0.6 : 0.34, outfit === "gown" ? 1.0 : 0.62, 32, 1, true]} />
+              <meshStandardMaterial color={color} roughness={0.55} side={THREE.DoubleSide} />
+            </mesh>
+            {outfit === "gown" && (
+              <>
+                <Cy rt={0.45} rb={0.6} h={0.03} p={[0, -0.9, -0.28]} s={[1, 1, 1.5]} color={color} rough={0.55} />
+                <Cy rt={0.18} rb={0.6} h={0.05} p={[0, -0.88, 0]} color="#ffffff" rough={0.6} opacity={0.35} />
+              </>
+            )}
+            <Cy rt={0.1 * ws} rb={0.1 * ws} h={0.03} p={[0, 0.1, 0]} s={[1.3 * w, 1, 0.9 * w]} color="#e9d9a6" metal={0.8} rough={0.3} />
+          </>
+        )}
+        {outfit === "coat" && <Cy rt={0.2 * ws * w} rb={0.25 * ws * w} h={0.72} p={[0, -0.28, 0]} s={[1, 1, 0.75]} color={color} rough={0.7} />}
+        {formal && <Cy rt={0.17 * ws * w} rb={0.2 * ws * w} h={0.3} p={[0, -0.1, 0]} s={[1, 1, 0.72]} color={color} rough={0.75} />}
         <Leg side="L" />
         <Leg side="R" />
         <group ref={reg("spine")} position={[0, 0.05, 0]}>
@@ -489,6 +576,23 @@ export function Figure({ color, skin, pants, build, hat, held, pose, speed, tOff
           <group ref={reg("chest")} position={[0, 0.25, 0]}>
             <Cy rt={0.185} rb={0.14} h={0.25} p={[0, 0.1, 0]} s={[w * ws, 1, 0.62 * Math.sqrt(w)]} {...top} />
             <Sp r0={0.07} s={[1.6 * ws, 0.5, 1]} p={[0, 0.21, 0]} {...top} />
+            {formal && (
+              <>
+                <Bx size={[0.1 * ws * w, 0.4, 0.012]} p={[0, 0.03, 0.12 * Math.sqrt(w) + 0.002]} color="#f7f7f4" rough={0.7} />
+                {outfit === "tux" ? (
+                  <G p={[0, 0.2, 0.132]}>
+                    <Bx size={[0.035, 0.03, 0.015]} p={[-0.025, 0, 0]} r={[0, 0, 0.4]} color="#0b0b0d" />
+                    <Bx size={[0.035, 0.03, 0.015]} p={[0.025, 0, 0]} r={[0, 0, -0.4]} color="#0b0b0d" />
+                    <Sp r0={0.012} color="#0b0b0d" />
+                  </G>
+                ) : (
+                  <Bx size={[0.028, 0.26, 0.014]} p={[0, 0.06, 0.133]} color="#8a1c2a" rough={0.5} />
+                )}
+                <Bx size={[0.035, 0.3, 0.012]} p={[-0.07 * ws, 0.04, 0.128]} r={[0, 0.2, 0.18]} color={color} rough={0.7} />
+                <Bx size={[0.035, 0.3, 0.012]} p={[0.07 * ws, 0.04, 0.128]} r={[0, -0.2, -0.18]} color={color} rough={0.7} />
+              </>
+            )}
+            {outfit === "coat" && <Cy rt={0.19} rb={0.19} h={0.26} p={[0, 0.1, 0]} s={[w * ws * 1.04, 1, 0.66 * Math.sqrt(w)]} color={color} rough={0.7} />}
             <Arm side="L" />
             <Arm side="R" />
             <group ref={reg("neck")} position={[0, 0.24, 0]}>
@@ -530,6 +634,7 @@ export default function Mannequin({ o }: { o: SceneObj }) {
         held={(p.held as string) ?? "none"}
         pose={(p.pose as string) ?? "stand"}
         speed={(p.speed as number) ?? 1}
+        outfit={(p.outfit as string) ?? "casual"}
       />
     </group>
   );

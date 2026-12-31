@@ -5,6 +5,7 @@ import type { SceneObj } from "../../types";
 import { Bx, Cy, G, Sp, Tr } from "../prims";
 import { artTexture, screenTexture, useTex } from "../textures";
 import { getLive } from "../../scene/live";
+import { Chiavari } from "./Wedding";
 import { DEG, rng } from "../../utils/math";
 
 const PI2 = Math.PI / 2;
@@ -88,6 +89,21 @@ export function Chair({ o }: { o: SceneObj }) {
           <Bx size={[1.4, 0.05, 0.4]} p={[0, 0.45, 0]} color={c} rough={0.75} />
           {[-1, 1].map((s) => (
             <Bx key={s} size={[0.06, 0.43, 0.36]} p={[s * 0.6, 0.215, 0]} color={wood} />
+          ))}
+        </G>
+      );
+    case "chiavari":
+      return <Chiavari color={o.color} />;
+    case "folding":
+      return (
+        <G>
+          <Bx size={[0.42, 0.03, 0.4]} p={[0, 0.45, 0]} color={o.color} rough={0.5} />
+          <Bx size={[0.4, 0.3, 0.025]} p={[0, 0.72, -0.2]} r={[-0.1, 0, 0]} color={o.color} rough={0.5} />
+          {[-1, 1].map((s) => (
+            <G key={s}>
+              <Cy r0={0.014} h={0.62} p={[s * 0.19, 0.22, 0.05]} r={[0.5, 0, 0]} color="#c9ccd1" metal={0.8} rough={0.3} seg={6} />
+              <Cy r0={0.014} h={0.62} p={[s * 0.19, 0.22, 0.05]} r={[-0.5, 0, 0]} color="#c9ccd1" metal={0.8} rough={0.3} seg={6} />
+            </G>
           ))}
         </G>
       );

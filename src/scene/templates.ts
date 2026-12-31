@@ -38,7 +38,7 @@ interface MkOpts {
   keys?: KeyIn[];
 }
 
-function mk(assetId: string, o: MkOpts = {}): SceneObj {
+export function mk(assetId: string, o: MkOpts = {}): SceneObj {
   const base = createObject(assetId)!;
   const pos: Vec3 = o.p ?? [0, base.position[1], 0];
   const rot: Vec3 = o.look ? lookRot(pos, o.look) : [(o.rx ?? 0) * D, (o.ry ?? 0) * D, 0];
@@ -71,7 +71,7 @@ function mk(assetId: string, o: MkOpts = {}): SceneObj {
   return obj;
 }
 
-function shot(name: string, cam: SceneObj, start: number, end: number, size: Shot["size"], move: Shot["move"], notes: string): Shot {
+export function shot(name: string, cam: SceneObj, start: number, end: number, size: Shot["size"], move: Shot["move"], notes: string): Shot {
   return { id: uid("s"), name, cameraId: cam.id, start, end, size, move, notes };
 }
 
@@ -81,6 +81,7 @@ export interface Template {
   desc: string;
   icon: string;
   tags: string[];
+  pack?: string;
   build: () => { objects: SceneObj[]; settings: Partial<SceneSettings>; shots: Shot[]; activeCameraId: string | null; duration: number };
 }
 

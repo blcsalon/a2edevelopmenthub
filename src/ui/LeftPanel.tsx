@@ -7,7 +7,7 @@ import { CATALOG, CATEGORIES, getAsset } from "../assets/meta";
 import { MODEL_COMPONENTS } from "../assets/registry";
 import { PreviewContext } from "../assets/prims";
 import { createObject } from "../scene/factory";
-import { TEMPLATES } from "../scene/templates";
+import { ALL_TEMPLATES, PACK_INFO } from "../scene/packs";
 import { computeBounds } from "../scene/bounds";
 import { useStore } from "../store";
 import { cn } from "../utils/cn";
@@ -258,12 +258,13 @@ function Scenes() {
         <br />
         Your work is auto-saved in this browser. Load a template to see keyframed cameras, lighting and a full shot list.
       </div>
-      {TEMPLATES.map((t) => (
+      {ALL_TEMPLATES.map((t) => (
         <div key={t.id} className="group rounded-lg border border-[#222936] bg-[#12161d] p-3 transition-colors hover:border-amber-400/40">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1b2230] text-xl">{t.icon}</div>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-zinc-100">{t.name}</div>
+              {t.pack && <div className="text-[10px] text-amber-300">{PACK_INFO.name}</div>}
               <div className="mt-0.5 text-[11px] leading-snug text-zinc-500">{t.desc}</div>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {t.tags.map((x) => (

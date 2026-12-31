@@ -52,6 +52,20 @@ export function Tree({ o }: { o: SceneObj }) {
     }
     return blobs;
   }, [kind, H, seed]);
+  if (kind === "cypress")
+    return (
+      <G>
+        <Cy r0={H * 0.012} h={H * 0.12} p={[0, H * 0.06, 0]} color="#4a3626" rough={1} seg={6} />
+        <mesh position={[0, H * 0.5, 0]} scale={[H * 0.085, H * 0.48, H * 0.085]} castShadow>
+          <icosahedronGeometry args={[1, 1]} />
+          <meshStandardMaterial color={shade(-0.04)} roughness={0.95} flatShading />
+        </mesh>
+        <mesh position={[0, H * 0.78, 0]} scale={[H * 0.055, H * 0.25, H * 0.055]} castShadow>
+          <icosahedronGeometry args={[1, 1]} />
+          <meshStandardMaterial color={shade(0.0)} roughness={0.95} flatShading />
+        </mesh>
+      </G>
+    );
   if (kind === "pine") {
     const tiers = 5;
     return (
@@ -762,6 +776,19 @@ export function Precip({ o }: { o: SceneObj }) {
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * (kind === "rain" ? 6 : 3)), 3));
+    if (kind === "confetti") {
+      const r = rng(n + 5);
+      const cols = ["#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0", "#c77dff", "#ffffff", "#ff9f1c"];
+      const ca = new Float32Array(n * 3);
+      const c = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        c.set(cols[Math.floor(r() * cols.length)]);
+        ca[i * 3] = c.r;
+        ca[i * 3 + 1] = c.g;
+        ca[i * 3 + 2] = c.b;
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(ca, 3));
+    }
     return g;
   }, [n, kind]);
   const map = useMemo(() => softSprite(), []);
@@ -774,6 +801,15 @@ export function Precip({ o }: { o: SceneObj }) {
         const y = H - (((ph + t * (1.1 + v * 0.3)) % 1) * H);
         a.setXYZ(i * 2, x, y, z);
         a.setXYZ(i * 2 + 1, x - 0.02, y + 0.5, z);
+      } else if (kind === "embers") {
+        const f = (ph + t * 0.07 * (0.5 + v)) % 1;
+        a.setXYZ(i, x * (0.6 + f) + Math.sin(t * 2 + i) * 0.6, f * H, z * (0.6 + f) + Math.cos(t * 1.7 + i * 1.3) * 0.6);
+      } else if (kind === "ash") {
+        const y = H - (((ph + t * 0.09 * (0.6 + v * 0.8)) % 1) * H);
+        a.setXYZ(i, x + Math.sin(t * 0.8 + i) * 0.9 + t * 0.0, y, z + Math.cos(t * 0.7 + i * 1.7) * 0.9);
+      } else if (kind === "confetti") {
+        const y = H - (((ph + t * 0.14 * (0.6 + v * 0.7)) % 1) * H);
+        a.setXYZ(i, x + Math.sin(t * 3 + i * 2) * 0.35, y, z + Math.cos(t * 2.6 + i) * 0.35);
       } else {
         const y = H - (((ph + t * 0.12 * (0.6 + v * 0.6)) % 1) * H);
         a.setXYZ(i, x + Math.sin(t * 2 + i) * 0.25, y, z + Math.cos(t * 1.6 + i * 1.3) * 0.25);
@@ -787,9 +823,21 @@ export function Precip({ o }: { o: SceneObj }) {
         <lineBasicMaterial color={o.color} transparent opacity={0.45} depthWrite={false} />
       </lineSegments>
     );
+  const additive = kind === "embers";
   return (
     <points geometry={geo} frustumCulled={false} raycast={() => null}>
-      <pointsMaterial color={o.color} size={0.09} map={map} sizeAttenuation transparent depthWrite={false} alphaTest={0.02} />
+      <pointsMaterial
+        color={kind === "confetti" ? "#ffffff" : o.color}
+        vertexColors={kind === "confetti"}
+        size={kind === "ash" ? 0.16 : kind === "confetti" ? 0.075 : kind === "embers" ? 0.12 : 0.09}
+        map={kind === "confetti" ? null : map}
+        sizeAttenuation
+        transparent
+        depthWrite={false}
+        alphaTest={0.02}
+        blending={additive ? THREE.AdditiveBlending : THREE.NormalBlending}
+        toneMapped={!additive}
+      />
     </points>
   );
 }

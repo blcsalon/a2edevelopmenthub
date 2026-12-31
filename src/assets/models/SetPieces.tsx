@@ -156,6 +156,8 @@ export function Room({ o }: { o: SceneObj }) {
   const ftex = useTex(fs.kind, W / fs.tile, D / fs.tile);
   const style = p.style as string;
   const hasWin = !!p.windows;
+  // Existing room assets use one side window and a solid, tinted ceiling.
+  const cutaway = !!p.cutaway;
   return (
     <group>
       <mesh rotation={[-PI2, 0, 0]} position={[0, 0.005, 0]} receiveShadow>
@@ -165,9 +167,27 @@ export function Room({ o }: { o: SceneObj }) {
       <Bx size={[W + T * 2, 0.02, D + T * 2]} p={[0, -0.011, 0]} color="#3a3a3d" />
       {open !== "back" && <WallMesh w={W + T * 2} h={H} t={T} style={style} color={o.color} opening={p.doorway ? "door" : "none"} p={[0, 0, -D / 2 - T / 2]} />}
       {open !== "front" && <WallMesh w={W + T * 2} h={H} t={T} style={style} color={o.color} opening="none" p={[0, 0, D / 2 + T / 2]} />}
-      {open !== "left" && <WallMesh w={D} h={H} t={T} style={style} color={o.color} opening={hasWin && D > 3 ? "window" : "none"} p={[-W / 2 - T / 2, 0, 0]} r={[0, PI2, 0]} />}
-      {open !== "right" && <WallMesh w={D} h={H} t={T} style={style} color={o.color} opening={hasWin && D > 3 ? "window" : "none"} p={[W / 2 + T / 2, 0, 0]} r={[0, -PI2, 0]} />}
-      {!!p.ceiling && <Bx size={[W + T * 2, 0.1, D + T * 2]} p={[0, H + 0.05, 0]} color={o.color} rough={0.95} />}
+      {(["left", "right"] as const).map((side) => {
+        if (open === side) return null;
+        const nSeg = cutaway ? Math.max(1, Math.round(D / 6)) : 1;
+        const segW = D / nSeg;
+        const opening = !hasWin ? "none" : cutaway && segW >= 4 && H >= 3 ? "wide window" : D > 3 ? "window" : "none";
+        return Array.from({ length: nSeg }, (_, k) => {
+          const zc = -D / 2 + (k + 0.5) * segW;
+          return side === "left" ? (
+            <WallMesh key={side + k} w={segW} h={H} t={T} style={style} color={o.color} opening={opening} p={[-W / 2 - T / 2, 0, zc]} r={[0, PI2, 0]} />
+          ) : (
+            <WallMesh key={side + k} w={segW} h={H} t={T} style={style} color={o.color} opening={opening} p={[W / 2 + T / 2, 0, zc]} r={[0, -PI2, 0]} />
+          );
+        });
+      })}
+      {!!p.ceiling && !cutaway && <Bx size={[W + T * 2, 0.1, D + T * 2]} p={[0, H + 0.05, 0]} color={o.color} rough={0.95} />}
+      {!!p.ceiling && cutaway && (
+        <mesh position={[0, H, 0]} rotation={[PI2, 0, 0]} castShadow>
+          <planeGeometry args={[W + T * 2, D + T * 2]} />
+          <meshStandardMaterial color="#efece6" roughness={0.95} />
+        </mesh>
+      )}
       <Bx size={[W, 0.1, 0.02]} p={[0, 0.05, -D / 2 + 0.01]} color="#efece4" cast={false} />
     </group>
   );

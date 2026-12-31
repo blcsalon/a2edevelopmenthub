@@ -8,6 +8,10 @@ import { Blinds, Chroma, Column, Curtain, Cyc, Door, Fence, Ramp, Room, Slab, St
 import { Bed, Books, Cabinet, Chair, Crate, Desk, Frame, Laptop, Plant, Shelf, Sofa, Table, Tableware, TV } from "./models/Furniture";
 import { AppleBox, Boom, Bounce, Cable, Clapper, CStand, Label, Ladder, Mark, MonitorCart, Sandbag, Sign } from "./models/Grip";
 import { Bicycle, Car, Motorbike } from "./models/Vehicles";
+import { Arch, Banquet, Cake, DanceFloor, Flowers, Lanterns, Piano, StringLights, Tent } from "./models/Wedding";
+import { Beach, Birds, Boat, BeachProp, Eruption, Helicopter, Hills, LavaPatch, Lighthouse, Ocean, Pier, Volcano } from "./models/Coast";
+import { Fireplace, Fountain, Gate, Hedge, Pool, Villa } from "./models/Villa";
+import { Cubicle, Conference, DeskPod, OfficeProp, Partition, Whiteboard, Workstation } from "./models/Office";
 import { Building, Bush, Fire, Ground, Precip, Road, Rock, Skyline, Smoke, StreetProp, TrafficLight, Tree } from "./models/World";
 
 export type ModelProps = { o: SceneObj; preview?: boolean };
@@ -72,4 +76,38 @@ export const MODEL_COMPONENTS: Record<string, ComponentType<ModelProps>> = {
   smoke: Smoke,
   fire: Fire,
   precip: Precip,
+  arch: Arch,
+  flowers: Flowers,
+  cake: Cake,
+  tent: Tent,
+  banquet: Banquet,
+  bistro: StringLights,
+  lanterns: Lanterns,
+  piano: Piano,
+  dancefloor: DanceFloor,
+  hills: Hills,
+  volcano: Volcano,
+  eruption: Eruption,
+  lava: LavaPatch,
+  ocean: Ocean,
+  beach: Beach,
+  pier: Pier,
+  boat: Boat,
+  lighthouse: Lighthouse,
+  beachprop: BeachProp,
+  birds: Birds,
+  helicopter: Helicopter,
+  villa: Villa,
+  pool: Pool,
+  fountain: Fountain,
+  hedge: Hedge,
+  gate: Gate,
+  fireplace: Fireplace,
+  workstation: Workstation,
+  cubicle: Cubicle,
+  deskpod: DeskPod,
+  conference: Conference,
+  whiteboard: Whiteboard,
+  partition: Partition,
+  officeprop: OfficeProp,
 };

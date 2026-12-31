@@ -14,7 +14,7 @@ import { makeSampled, sampleObject, sortKeys } from "./anim";
 import { clamp, uid } from "./utils/math";
 import { createObject } from "./scene/factory";
 import { MODEL_META, getAsset } from "./assets/meta";
-import { TEMPLATES } from "./scene/templates";
+import { ALL_TEMPLATES as TEMPLATES } from "./scene/packs";
 
 export const spawn = { x: 0, z: 0 };
 
@@ -36,6 +36,7 @@ export const DEFAULT_SETTINGS: SceneSettings = {
 };
 
 interface Snapshot {
+  templateId?: string;
   objects: SceneObj[];
   settings: SceneSettings;
   shots: Shot[];
@@ -73,6 +74,7 @@ export interface Store {
   dragging: boolean;
   toastMsg: string | null;
   frameToken: number;
+  templateId?: string;
 
   time: number;
   duration: number;
@@ -225,6 +227,7 @@ export const useStore = create<Store>((set, get) => ({
   dragging: false,
   toastMsg: null,
   frameToken: 0,
+  templateId: init.templateId,
 
   time: 0,
   duration: init.duration ?? 12,
@@ -252,6 +255,7 @@ export const useStore = create<Store>((set, get) => ({
     lastTime = now;
     const s = get();
     const snap: Snapshot = {
+      templateId: s.templateId,
       objects: s.objects,
       settings: s.settings,
       shots: s.shots,
@@ -267,6 +271,7 @@ export const useStore = create<Store>((set, get) => ({
     if (!prev) return;
     lastKey = "";
     const cur: Snapshot = {
+      templateId: s.templateId,
       objects: s.objects,
       settings: s.settings,
       shots: s.shots,
@@ -286,6 +291,7 @@ export const useStore = create<Store>((set, get) => ({
     if (!next) return;
     lastKey = "";
     const cur: Snapshot = {
+      templateId: s.templateId,
       objects: s.objects,
       settings: s.settings,
       shots: s.shots,
@@ -518,6 +524,7 @@ export const useStore = create<Store>((set, get) => ({
     const d = t.build();
     set({
       objects: d.objects,
+      templateId: t.id,
       settings: { ...DEFAULT_SETTINGS, ...d.settings },
       shots: d.shots ?? [],
       activeCameraId: d.activeCameraId ?? null,
@@ -538,6 +545,7 @@ export const useStore = create<Store>((set, get) => ({
     get().snapshot();
     set({
       objects: data.objects,
+      templateId: data.templateId,
       settings: { ...DEFAULT_SETTINGS, ...data.settings },
       shots: data.shots ?? [],
       activeCameraId: data.activeCameraId ?? null,
@@ -554,6 +562,7 @@ export const useStore = create<Store>((set, get) => ({
     get().snapshot();
     set({
       objects: [],
+      templateId: undefined,
       settings: { ...DEFAULT_SETTINGS },
       shots: [],
       activeCameraId: null,
@@ -569,6 +578,7 @@ export const useStore = create<Store>((set, get) => ({
     return {
       app: "previz-studio",
       version: 2,
+      templateId: s.templateId,
       objects: s.objects,
       settings: s.settings,
       shots: s.shots,

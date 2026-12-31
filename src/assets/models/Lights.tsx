@@ -12,8 +12,8 @@ RectAreaLightUniformsLib.init();
 
 const PI2 = Math.PI / 2;
 const SPOT_KINDS = ["fresnel", "leko", "par", "street"];
-const POINT_KINDS = ["ball", "lamp", "floorlamp"];
-const RECT_KINDS = ["softbox", "panel", "tube", "neon"];
+const POINT_KINDS = ["ball", "lamp", "floorlamp", "chandelier", "sconce"];
+const RECT_KINDS = ["softbox", "panel", "tube", "neon", "troffer"];
 const FACTOR: Record<string, number> = {
   fresnel: 55,
   leko: 75,
@@ -27,6 +27,9 @@ const FACTOR: Record<string, number> = {
   panel: 12,
   tube: 16,
   neon: 12,
+  troffer: 10,
+  chandelier: 26,
+  sconce: 9,
   sun: 0.7,
 };
 
@@ -376,6 +379,57 @@ function Street({ on, col }: { on: boolean; col: string }) {
   );
 }
 
+function Chandelier({ on, col }: { on: boolean; col: string }) {
+  const arms = 8;
+  return (
+    <G>
+      <Cy r0={0.006} h={1.2} p={[0, 0.65, 0]} color="#222" />
+      <Cy r0={0.07} h={0.06} p={[0, 0.0, 0]} color="#b59a63" metal={0.9} rough={0.25} />
+      <Sp r0={0.06} p={[0, -0.12, 0]} color="#b59a63" metal={0.9} rough={0.25} />
+      <Tr R={0.42} r0={0.012} p={[0, -0.18, 0]} r={[PI2, 0, 0]} seg={36} color="#b59a63" metal={0.9} rough={0.25} />
+      <Tr R={0.26} r0={0.01} p={[0, -0.05, 0]} r={[PI2, 0, 0]} seg={28} color="#b59a63" metal={0.9} rough={0.25} />
+      {Array.from({ length: arms }, (_, i) => {
+        const a = (i / arms) * Math.PI * 2;
+        const x = Math.cos(a);
+        const z = Math.sin(a);
+        return (
+          <G key={i}>
+            <Cy r0={0.006} h={0.34} p={[x * 0.2, -0.1, z * 0.2]} r={[z * 0.9, 0, -x * 0.9]} color="#b59a63" metal={0.9} rough={0.25} seg={6} />
+            <Cy r0={0.014} h={0.05} p={[x * 0.42, -0.14, z * 0.42]} color="#e9dcc0" rough={0.6} seg={8} />
+            <Sp r0={0.022} p={[x * 0.42, -0.1, z * 0.42]} s={[1, 1.5, 1]} color="#fff" emissive={col} ei={on ? 3 : 0} seg={8} cast={false} />
+            <Sp r0={0.018} p={[x * 0.42, -0.3, z * 0.42]} s={[1, 1.8, 1]} color="#eaf4ff" rough={0.05} opacity={0.6} seg={8} cast={false} />
+            <Sp r0={0.014} p={[x * 0.26, -0.22, z * 0.26]} s={[1, 1.8, 1]} color="#eaf4ff" rough={0.05} opacity={0.6} seg={8} cast={false} />
+          </G>
+        );
+      })}
+      <Sp r0={0.05} p={[0, -0.3, 0]} s={[1, 1.6, 1]} color="#eaf4ff" rough={0.05} opacity={0.6} cast={false} />
+      <Sp r0={0.09} p={[0, -0.1, 0]} color="#fff" emissive={col} ei={on ? 1.6 : 0} cast={false} />
+    </G>
+  );
+}
+
+function Troffer({ w, h, on, col }: { w: number; h: number; on: boolean; col: string }) {
+  return (
+    <G>
+      <Bx size={[w + 0.04, h + 0.04, 0.012]} p={[0, 0, 0.006]} color="#d6d8dc" rough={0.5} metal={0.3} />
+      <mesh position={[0, 0, -0.001]}>
+        <planeGeometry args={[w, h]} />
+        <meshStandardMaterial color="#f6f6f6" emissive={col} emissiveIntensity={on ? 1.5 : 0} side={THREE.DoubleSide} />
+      </mesh>
+    </G>
+  );
+}
+
+function Sconce({ on, col }: { on: boolean; col: string }) {
+  return (
+    <G>
+      <Bx size={[0.08, 0.2, 0.012]} p={[0, 0, 0.006]} color="#b59a63" metal={0.9} rough={0.3} />
+      <Cy rt={0.045} rb={0.07} h={0.16} p={[0, 0.05, 0.08]} color="#f3e7cf" emissive={col} ei={on ? 1.3 : 0} rough={0.9} seg={16} />
+      <Cy r0={0.008} h={0.1} p={[0, -0.04, 0.05]} r={[PI2, 0, 0]} color="#b59a63" metal={0.9} />
+    </G>
+  );
+}
+
 /* ---------------------------------- main --------------------------------- */
 export default function LightModel({ o, preview }: { o: SceneObj; preview?: boolean }) {
   const p = o.params;
@@ -444,6 +498,18 @@ export default function LightModel({ o, preview }: { o: SceneObj; preview?: bool
       fixture = <Street on={on} col={hex} />;
       srcPos = [1.15, 5.1, 0];
       break;
+    case "chandelier":
+      fixture = <Chandelier on={on} col={hex} />;
+      srcPos = [0, -0.2, 0];
+      break;
+    case "troffer":
+      fixture = <Troffer w={w} h={h} on={on} col={hex} />;
+      srcPos = [0, 0, -0.012];
+      break;
+    case "sconce":
+      fixture = <Sconce on={on} col={hex} />;
+      srcPos = [0, 0.1, 0.12];
+      break;
   }
   const isStreet = kind === "street";
   if (!preview) {
@@ -456,9 +522,9 @@ export default function LightModel({ o, preview }: { o: SceneObj; preview?: bool
     );
   }
   const showCone = !preview && SPOT_KINDS.includes(kind) && !isStreet;
-  const showArrow = !preview && !POINT_KINDS.includes(kind) && !isStreet && kind !== "neon";
+  const showArrow = !preview && !POINT_KINDS.includes(kind) && !isStreet && kind !== "neon" && kind !== "troffer";
   return (
-    <group>
+    <group rotation={kind === "troffer" ? [-PI2, 0, 0] : undefined}>
       {fixture}
       {stand && <LightStand />}
       {src}

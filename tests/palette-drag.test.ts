@@ -15,7 +15,7 @@ import path from "node:path";
  * browser drag.
  */
 
-const sidebar = readFileSync(path.resolve(__dirname, "../src/components/Sidebar.tsx"), "utf8");
+const sidebar = readFileSync(path.resolve(__dirname, "../src/components/Sidebar.tsx"), "utf8").replace(/\r\n/g, "\n");
 
 describe("palette drag source", () => {
   it("makes the whole row draggable", () => {

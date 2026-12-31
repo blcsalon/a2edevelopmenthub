@@ -210,6 +210,18 @@ function ViewManager() {
 
 /* ---------------------------------- gizmo -------------------------------- */
 function Gizmo() {
+  // Drei detaches the target on unmount, but its primitive owns pointer
+  // listeners and geometry. Allow Strict Mode to reattach the same ref.
+  const controlsRef = useMemo(() => {
+    let active: { dispose(): void } | null = null;
+    return (next: typeof active) => {
+      const previous = active;
+      active = next;
+      if (previous && previous !== next) queueMicrotask(() => {
+        if (previous !== active) previous.dispose();
+      });
+    };
+  }, []);
   const sel = useStore((s) => s.selectedId);
   const mode = useStore((s) => s.gizmo);
   const snap = useStore((s) => s.snap);
@@ -225,6 +237,7 @@ function Gizmo() {
   return (
     <Helper>
       <TransformControls
+        ref={controlsRef}
         object={target}
         mode={mode}
         size={0.85}

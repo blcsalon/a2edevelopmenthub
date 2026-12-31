@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+import { registerBlooms } from "../../scene/quality";
+import { useFrame, useThree } from "@react-three/fiber";
 import type { SceneObj } from "../../types";
 import { Bx, Cn, Cy, G, Sp, Tr } from "../prims";
 import { rng } from "../../utils/math";
@@ -20,6 +21,7 @@ const GREENS = ["#3f7d44", "#4c8c43", "#2f6b3a", "#5a9a4a"];
 
 /** instanced blossoms with per-instance colour */
 export function Blossoms({ pts, size = 0.05, palette, seed = 1, flat = true }: { pts: P3[]; size?: number; palette: string[]; seed?: number; flat?: boolean }) {
+  const scene = useThree(s => s.scene);
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current;
@@ -41,7 +43,8 @@ export function Blossoms({ pts, size = 0.05, palette, seed = 1, flat = true }: {
     m.computeBoundingSphere();
     m.computeBoundingBox();
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [pts, size, palette, seed]);
+    return registerBlooms(scene, m);
+  }, [pts, size, palette, seed, scene]);
   if (!pts.length) return null;
   return (
     <instancedMesh key={pts.length + palette.join("")} ref={ref} args={[undefined, undefined, pts.length]} castShadow>

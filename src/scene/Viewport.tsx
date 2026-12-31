@@ -8,7 +8,7 @@ import { SceneObject } from "./SceneObject";
 import { computeBounds } from "./bounds";
 import { getLive, helperRegistry, objectRegistry, renderApi, viewApi } from "./live";
 import { cameraForView, orthoCams, persp, shotCam, viewTargets } from "./viewCams";
-import { presets, sizeSun } from "./quality";
+import { presets, renderPreview, sizeSun } from "./quality";
 import { PlaybackClock } from "./playback";
 import { sampleObject } from "../anim";
 import { Helper, noRaycast } from "../assets/prims";
@@ -500,11 +500,11 @@ function RenderLoop() {
       setHelpers(false);
       configureShotCam(shotCam, camObj, camGroup, W, H, st.guides.overscan ? 0.07 : 0);
       camGroup.visible = false;
-      gl.render(scene, shotCam);
+      renderPreview(gl, scene, shotCam, profile === presets.Performance);
       camGroup.visible = st.view !== "camera" && camObj.visible;
     } else {
       setHelpers(st.showHelpers);
-      gl.render(scene, st.view === "camera" ? persp : state.camera);
+      renderPreview(gl, scene, st.view === "camera" ? persp : state.camera, profile === presets.Performance);
     }
 
     if (st.pip && st.view !== "camera" && camObj && camGroup) {

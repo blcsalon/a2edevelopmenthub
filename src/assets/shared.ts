@@ -50,7 +50,9 @@ function resource(key: string, make: () => Resource) {
   return entry;
 }
 
+let trimQueued = false;
 function trim() {
+  trimQueued = false;
   while (idle.size > 256) {
     const key = idle.values().next().value!;
     idle.delete(key);
@@ -66,10 +68,20 @@ export function useShared<T extends Resource>(key: string, make: () => T): T {
   const entry = resource(key, make);
   useLayoutEffect(() => {
     entry.users++;
-    idle.delete(key);
+    if (pool.get(key) === entry) idle.delete(key);
     return () => {
-      if (--entry.users === 0) idle.add(key);
-      trim();
+      if (--entry.users) return;
+      if (pool.get(key) !== entry) {
+        entry.value.dispose();
+        return;
+      }
+      idle.add(key);
+      // React unmounts the old tree before layout effects acquire the next
+      // tree. Evicting inside cleanup can orphan the incoming GPU buffers.
+      if (!trimQueued) {
+        trimQueued = true;
+        queueMicrotask(trim);
+      }
     };
   }, [key, entry]);
   return entry.value as T;

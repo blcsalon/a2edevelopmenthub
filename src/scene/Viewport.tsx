@@ -11,6 +11,7 @@ import { cameraForView, orthoCams, persp, shotCam, viewTargets } from "./viewCam
 import { presets, renderPreview, sizeSun } from "./quality";
 import { PlaybackClock } from "./playback";
 import { sampleObject } from "../anim";
+import { retainModelResources } from "../assets/shared";
 import { Helper, noRaycast } from "../assets/prims";
 import { useTex, type TexKind } from "../assets/textures";
 import { DEG, clamp, fitRect, frameAspect, frameVFov, pipRect, rad } from "../utils/math";
@@ -304,6 +305,12 @@ function Floor({ kind }: { kind: Exclude<FloorKind, "none"> }) {
 }
 
 function Studio() {
+  // Drei owns the Sky primitive, so Fiber won't dispose its geometry on a
+  // conditional unmount. Reuse it for indoor/outdoor transitions.
+  const sky = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    if (sky.current) return retainModelResources(sky.current);
+  }, []);
   const s = useStore((st) => st.settings);
   const view = useStore((st) => st.view);
   const gl = useThree((st) => st.gl);
@@ -352,7 +359,9 @@ function Studio() {
         />
       )}
       {s.sky && dayF < 1 && <directionalLight position={[-20, 30, 15]} intensity={0.5 * (1 - dayF)} color="#7f9bff" />}
-      {showSky && <Sky sunPosition={dir.toArray()} turbidity={s.sunEl < 12 ? 8 : 3} rayleigh={s.sunEl < 6 ? 2.2 : 1} mieCoefficient={0.006} mieDirectionalG={0.85} />}
+      <group ref={sky} visible={showSky}>
+        <Sky sunPosition={dir.toArray()} turbidity={s.sunEl < 12 ? 8 : 3} rayleigh={s.sunEl < 6 ? 2.2 : 1} mieCoefficient={0.006} mieDirectionalG={0.85} />
+      </group>
       {showSky && dayF < 0.8 && <Stars radius={400} depth={60} count={3500} factor={6} saturation={0} fade speed={0.4} />}
       <Environment resolution={128} environmentIntensity={envI}>
         <Lightformer form="rect" intensity={2.2} position={[0, 6, -6]} scale={[14, 6, 1]} color="#ffffff" />

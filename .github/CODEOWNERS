@@ -1,0 +1,28 @@
+# The model runtime is a protected contract, not just the registry folder.
+# GitHub must have "Require review from Code Owners" enabled for this to enforce approval.
+# Keep this surface aligned with model-runtime-lock.json and docs/model-runtime-core.md.
+
+/src/components/ModelNode.tsx @jdsdevofficial-spec
+/src/lib/registry/ @jdsdevofficial-spec
+/src/lib/engine.ts @jdsdevofficial-spec
+/src/lib/build.ts @jdsdevofficial-spec
+/src/lib/api.ts @jdsdevofficial-spec
+/src/lib/providers.ts @jdsdevofficial-spec
+/src/lib/happyWanStart.ts @jdsdevofficial-spec
+/src/lib/batch.ts @jdsdevofficial-spec
+/src/lib/quote.ts @jdsdevofficial-spec
+/src/lib/providerPricing.ts @jdsdevofficial-spec
+/src/lib/a2eCreditPricing.ts @jdsdevofficial-spec
+/src/lib/usdPricing.ts @jdsdevofficial-spec
+/src/lib/keyProfiles.ts @jdsdevofficial-spec
+/src/lib/media.ts @jdsdevofficial-spec
+/src/lib/duration.ts @jdsdevofficial-spec
+/src/lib/videoDurations.ts @jdsdevofficial-spec
+/src/lib/store.ts @jdsdevofficial-spec
+/src/lib/types.ts @jdsdevofficial-spec
+
+/model-runtime-lock.json @jdsdevofficial-spec
+/scripts/check-model-runtime-lock.mjs @jdsdevofficial-spec
+/.github/CODEOWNERS @jdsdevofficial-spec
+/.github/workflows/ci.yml @jdsdevofficial-spec
+/.github/workflows/model-core-lock.yml @jdsdevofficial-spec

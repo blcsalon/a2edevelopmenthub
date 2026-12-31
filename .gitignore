@@ -1,0 +1,28 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+next-env.d.ts
+
+# TypeScript incremental build info
+tsconfig.tsbuildinfo
+google_drive/
+
+# Large showcase media
+public/showcase/*.mp4
+docs/assets/showcase/*.gif
+
+# Environment files - never publish credentials
+.env*
+!.env.example
+!.env.*.example
+
+# Local secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx

@@ -1,0 +1,62 @@
+{
+  "name": "a2eflow",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0 <27.0.0"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build",
+    "start": "next start -p 3000 -H 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:safe": "NEXT_PUBLIC_SAFE_GATE=1 next build",
+    "lint": "next lint",
+    "check:model-runtime": "node scripts/check-model-runtime-lock.mjs",
+    "pretest": "npm run check:model-runtime",
+    "prebuild": "npm run check:model-runtime"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "@xyflow/react": "^12.12.1",
+    "clsx": "2.1.1",
+    "framer-motion": "^12.43.0",
+    "lucide-react": "^1.96.0",
+    "next": "^15.5.29",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0",
+    "three": "^0.188.0",
+    "yaml": "^2.9.1",
+    "zustand": "^5.1.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "5.1.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

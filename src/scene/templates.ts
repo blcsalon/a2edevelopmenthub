@@ -212,7 +212,7 @@ function interview() {
   add(mk("s-cyc", { n: "Cyclorama", p: [0, 0, -3], c: "#cfd2d8", pr: { width: 12, depth: 9, height: 5 } }));
   add(mk("f-arm", { n: "Guest Chair", p: [0.9, 0, 0], ry: -35, c: "#5d3a2a" }));
   add(mk("f-arm", { n: "Host Chair", p: [-0.9, 0, 0.2], ry: 35, c: "#2f4558" }));
-  add(mk("ch-seated", { n: "Guest", p: [0.9, 0, 0.05], ry: -35, c: "#3b5b8a", pr: { pose: "talk", height: 1.78 } }));
+  add(mk("ch-seated", { n: "Guest", p: [0.9, 0, 0.05], ry: -35, c: "#3b5b8a", pr: { pose: "seated-talk", height: 1.78 } }));
   add(mk("ch-seated", { n: "Host", p: [-0.9, 0, 0.25], ry: 35, c: "#7a2f3a", pr: { pose: "sit", build: "slim", height: 1.68 } }));
   add(mk("f-coffee", { p: [0, 0, 0.7], c: "#4a3426" }));
   add(mk("p-mug", { p: [0.1, 0.42, 0.7] }), mk("p-books", { p: [-0.25, 0.42, 0.7], pr: { count: 3 } }));
@@ -235,11 +235,11 @@ function interview() {
   const camA = mk("cam-tripod", {
     n: "CAM A · Guest CU",
     p: [-0.6, 1.25, 3.4],
-    look: [0.9, 1.25, 0],
+    look: [0.9, 1.15, 0.05],
     pr: { focal: 85, aspect: "1.85", sensor: "s35", focus: 3.6 },
     keys: [
       { t: 0, params: { focal: 70 } },
-      { t: 8, params: { focal: 100 }, p: [-0.6, 1.25, 3.4], look: [0.9, 1.25, 0] },
+      { t: 8, params: { focal: 100 }, p: [-0.6, 1.25, 3.4], look: [0.9, 1.15, 0.05] },
     ],
   });
   const camB = mk("cam-dolly", {

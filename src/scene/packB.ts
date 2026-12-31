@@ -364,7 +364,7 @@ function boardroom(): Built {
   add(camA, camB, camC, camD);
   return {
     objects: o,
-    settings: { name: "Boardroom — Pitch Meeting", floor: "none", sky: true, sunAz: 200, sunEl: -6, sunIntensity: 0.4, ambient: 0.16, exposure: 1.2, fog: false, shadows: true },
+    settings: { name: "Boardroom — Pitch Meeting", floor: "none", sky: true, sunAz: 200, sunEl: -6, sunIntensity: 0.4, ambient: 0.24, exposure: 1.2, fog: false, shadows: true },
     shots: [
       shot("1 · Skyline & table", camD, 0, 3.5, "WS", "Static", "Corner wide: city lights behind the glass, the pitch in progress."),
       shot("2 · Along the table", camA, 3.5, 8, "MS", "Dolly", "Dolly slides past the listening investors."),

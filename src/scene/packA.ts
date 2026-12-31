@@ -390,8 +390,8 @@ function volcano(): Built {
     p: [-260, 140, 60],
     pr: { focal: 24, sensor: "m43", aspect: "2.39", frustum: false },
     keys: [
-      { t: 0, p: [-260, 140, 60], look: [0, 170, -340], interp: "spline" },
-      { t: 8, p: [-130, 105, -80], look: [0, 190, -340], interp: "spline" },
+      { t: 0, p: [-260, 140, 60], look: [0, 140, -340], interp: "spline" },
+      { t: 8, p: [-130, 105, -80], look: [0, 146, -340], interp: "spline" },
       { t: 15, p: [80, 85, -150], look: [0, 160, -340], interp: "spline" },
       { t: 20, p: [150, 120, -40], look: [0, 150, -340], interp: "spline" },
     ],

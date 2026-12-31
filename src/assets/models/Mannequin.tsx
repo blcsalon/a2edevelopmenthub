@@ -230,10 +230,10 @@ function animPose(name: string, t: number, speed: number): Pose | null {
       knL: D(4),
     };
   }
-  if (name === "talk") {
+  if (name === "talk" || name === "seated-talk") {
     const ph = t * Math.PI * 2 * 0.75 * sp;
     return {
-      hipY: 0.96,
+      ...(name === "seated-talk" ? STATIC.sit : { hipY: 0.96 }),
       hips: D(0, 0, Math.sin(ph * 0.4) * 1.5),
       chest: D(0, Math.sin(ph * 0.8) * 5),
       neck: D(Math.sin(ph * 1.7) * 4),

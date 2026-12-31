@@ -544,7 +544,7 @@ export const useStore = create<Store>((set, get) => ({
       templateId: t.id,
       settings: { ...DEFAULT_SETTINGS, ...d.settings },
       shots: d.shots ?? [],
-      activeCameraId: d.activeCameraId ?? null,
+      activeCameraId: d.shots?.find(shot => shot.start <= 0 && shot.end > 0 && shot.cameraId)?.cameraId ?? d.activeCameraId ?? null,
       duration: d.duration ?? 12,
       selectedId: null,
       time: 0,

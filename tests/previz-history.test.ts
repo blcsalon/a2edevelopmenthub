@@ -45,6 +45,15 @@ describe("Distant Hills edit history", () => {
     expect(state().future).toHaveLength(0);
   });
 
+  it("opens the establishing shot without overriding an explicit imported camera", () => {
+    state().loadTemplate("street");
+    expect(state().activeCameraId).toBe(state().shots[0].cameraId);
+    state().setActiveCamera(state().shots[1].cameraId);
+    const saved = state().serialize();
+    state().loadScene(saved);
+    expect(state().activeCameraId).toBe(saved.activeCameraId);
+  });
+
   it("rejects stale thumbnails after a scene change", () => {
     const shot = state().shots[0];
     state().loadTemplate("p1-office");

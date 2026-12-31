@@ -8,6 +8,7 @@ import { SceneObject } from "./SceneObject";
 import { computeBounds } from "./bounds";
 import { getLive, helperRegistry, objectRegistry, renderApi, viewApi } from "./live";
 import { cameraForView, orthoCams, persp, shotCam, viewTargets } from "./viewCams";
+import { presets, sizeSun } from "./quality";
 import { PlaybackClock } from "./playback";
 import { sampleObject } from "../anim";
 import { Helper, noRaycast } from "../assets/prims";
@@ -333,6 +334,7 @@ function Studio() {
       <hemisphereLight args={[skyCol, "#2b2a2e", hemiI]} />
       {s.sky && sunI > 0 && (
         <directionalLight
+          name="studio-sun"
           position={dir.clone().multiplyScalar(45).toArray()}
           intensity={sunI}
           color={sunColor}
@@ -404,8 +406,37 @@ function configureShotCam(cam: THREE.PerspectiveCamera, obj: SceneObj, group: TH
 function RenderLoop() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  useFrame((state) => {
+  const budget = useRef({ token: -1, frames: 0, seconds: 0, slow: false, lastShadow: 0, resolution: 0 });
+  useFrame((state, delta) => {
     const st = useStore.getState();
+    const b = budget.current;
+    if (b.token !== st.frameToken) {
+      b.token = st.frameToken;
+      b.slow = st.objects.length > 60;
+      b.seconds = b.frames = b.lastShadow = b.resolution = 0;
+    }
+    if (delta < 0.5 && !document.hidden) {
+      b.seconds += delta;
+      if (++b.frames === 60) {
+        if (b.seconds > 3) b.slow = true;
+        if (b.seconds < 1.35) b.slow = false;
+        b.seconds = b.frames = 0;
+      }
+    }
+    const preview = st.quality === "Auto" ? (b.slow ? presets.Performance : presets.Balanced) : presets[st.quality];
+    const capture = st.recording || renderApi.queue.some(job => job.time === undefined);
+    const profile = capture && preview !== presets.Ultra ? presets.High : preview;
+    const dpr = Math.min(profile.dpr, Math.max(1, window.devicePixelRatio));
+    if (gl.getPixelRatio() !== dpr) gl.setPixelRatio(dpr);
+    const now = performance.now();
+    gl.shadowMap.autoUpdate = false;
+    if (b.resolution !== profile.shadow || b.lastShadow === 0 || st.dragging ||
+        profile.interval === 1 || now - b.lastShadow >= profile.interval * 1000 / 30 || renderApi.queue.length) {
+      sizeSun(scene, profile.shadow);
+      gl.shadowMap.needsUpdate = true;
+      b.resolution = profile.shadow;
+      b.lastShadow = now;
+    }
     const W = state.size.width;
     const H = state.size.height;
     if (W < 4 || H < 4) return;
@@ -437,7 +468,10 @@ function RenderLoop() {
         try {
           gl.render(scene, shotCam);
         } finally {
-          if (job.time !== undefined) applyTransforms(st, st.time);
+          if (job.time !== undefined) {
+            applyTransforms(st, st.time);
+            gl.shadowMap.needsUpdate = true;
+          }
         }
         gl.setScissorTest(false);
         gl.setViewport(0, 0, W, H);

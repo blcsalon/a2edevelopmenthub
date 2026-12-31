@@ -1,4 +1,5 @@
 import { exportGlb } from "../scene/export";
+import { useShallow } from "zustand/react/shallow";
 import { useRef } from "react";
 import {
   Camera,
@@ -43,7 +44,14 @@ function download(name: string, text: string, mime = "application/json") {
 }
 
 export default function TopBar() {
-  const s = useStore();
+  const s = useStore(useShallow(st => ({
+    settings: st.settings, past: st.past, future: st.future, gizmo: st.gizmo,
+    snap: st.snap, view: st.view, pip: st.pip, showHelpers: st.showHelpers,
+    leftOpen: st.leftOpen, rightOpen: st.rightOpen, timelineOpen: st.timelineOpen,
+    set: st.set, undo: st.undo, redo: st.redo, serialize: st.serialize, toast: st.toast,
+    setView: st.setView, setSettings: st.setSettings, loadScene: st.loadScene,
+    activeCameraId: st.activeCameraId,
+  })));
   const file = useRef<HTMLInputElement>(null);
   const canUndo = s.past.length > 0;
   const canRedo = s.future.length > 0;
@@ -72,7 +80,7 @@ export default function TopBar() {
     if (!url) return s.toast("Add a camera to render a frame");
     const a = document.createElement("a");
     a.href = url;
-    a.download = `frame_${Math.round(s.time * 24)}.jpg`;
+    a.download = `frame_${Math.round(useStore.getState().time * 24)}.jpg`;
     a.click();
     s.toast("Frame saved");
   };

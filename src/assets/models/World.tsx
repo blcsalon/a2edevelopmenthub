@@ -444,11 +444,13 @@ export function Skyline({ o }: { o: SceneObj }) {
       m.setColorAt(i, col);
     });
     m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    m.computeBoundingBox();
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [items, base, kind]);
   const fac = useMemo(() => facadeTextures("glass tower"), []);
   return (
-    <instancedMesh key={kind + count} ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+    <instancedMesh key={kind + count} ref={ref} args={[undefined, undefined, count]}>
       {kind === "city" ? <boxGeometry args={[1, 1, 1]} /> : kind === "mountains" ? <coneGeometry args={[0.5, 1, 5]} /> : <coneGeometry args={[0.5, 1, 7]} />}
       <meshStandardMaterial
         roughness={1}

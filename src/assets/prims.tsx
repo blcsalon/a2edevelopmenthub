@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode, type Ref 
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { Vec3 } from "../types";
+import { useShared } from "./shared";
 import { helperRegistry } from "../scene/live";
 
 export interface MatP {
@@ -49,12 +50,23 @@ export function Mat({ color = "#888", rough = 0.7, metal = 0, emissive, ei = 1, 
   );
 }
 
-function mesh(props: MatP & XfP, geo: ReactNode) {
+function useMesh(props: MatP & XfP, kind: string, Geometry: new (a: number, b: number, c?: number, d?: number) => THREE.BufferGeometry, args: [number, number, number?, number?]) {
+  const geometry = useShared(kind + ":" + args.join(","), () => new Geometry(...args));
+  const { color = "#888", rough = 0.7, metal = 0, emissive, ei = 1, opacity = 1, map, side, flat, emap } = props;
+  const material = useShared(JSON.stringify([color, rough, metal, emissive, ei, opacity, map?.uuid, side, flat, emap?.uuid]), () =>
+    new THREE.MeshStandardMaterial({
+      color, roughness: rough, metalness: metal, emissive: emissive ?? "#000000",
+      emissiveIntensity: emissive ? ei : 0, emissiveMap: emap ?? null, transparent: opacity < 1,
+      opacity, map: map ?? null, side: side ?? THREE.FrontSide, flatShading: !!flat, depthWrite: opacity >= 0.99,
+    })
+  );
   const { p, r, s, cast = true, recv = true, children, name } = props;
   const sc = typeof s === "number" ? ([s, s, s] as Vec3) : s;
   return (
     <mesh
       ref={props.mref}
+      geometry={geometry}
+      material={material}
       position={p}
       rotation={r}
       scale={sc}
@@ -63,22 +75,20 @@ function mesh(props: MatP & XfP, geo: ReactNode) {
       name={name}
       raycast={props.noRay ? noRaycast : undefined}
     >
-      {geo}
-      <Mat {...props} />
       {children}
     </mesh>
   );
 }
 
-export const Bx = (props: MatP & XfP & { size?: Vec3 }) => mesh(props, <boxGeometry args={props.size ?? [1, 1, 1]} />);
+export const Bx = (props: MatP & XfP & { size?: Vec3 }) => useMesh(props, "box", THREE.BoxGeometry, props.size ?? [1, 1, 1]);
 export const Cy = (props: MatP & XfP & { r0?: number; rt?: number; rb?: number; h?: number; seg?: number }) =>
-  mesh(props, <cylinderGeometry args={[props.rt ?? props.r0 ?? 0.5, props.rb ?? props.r0 ?? 0.5, props.h ?? 1, props.seg ?? 24]} />);
-export const Sp = (props: MatP & XfP & { r0?: number; seg?: number }) => mesh(props, <sphereGeometry args={[props.r0 ?? 0.5, props.seg ?? 24, Math.max(8, (props.seg ?? 24) / 2)]} />);
-export const Cn = (props: MatP & XfP & { r0?: number; h?: number; seg?: number }) => mesh(props, <coneGeometry args={[props.r0 ?? 0.5, props.h ?? 1, props.seg ?? 24]} />);
-export const Cp = (props: MatP & XfP & { r0?: number; len?: number }) => mesh(props, <capsuleGeometry args={[props.r0 ?? 0.1, props.len ?? 0.5, 6, 14]} />);
+  useMesh(props, "cylinder", THREE.CylinderGeometry, [props.rt ?? props.r0 ?? 0.5, props.rb ?? props.r0 ?? 0.5, props.h ?? 1, props.seg ?? 24]);
+export const Sp = (props: MatP & XfP & { r0?: number; seg?: number }) => useMesh(props, "sphere", THREE.SphereGeometry, [props.r0 ?? 0.5, props.seg ?? 24, Math.max(8, (props.seg ?? 24) / 2)]);
+export const Cn = (props: MatP & XfP & { r0?: number; h?: number; seg?: number }) => useMesh(props, "cone", THREE.ConeGeometry, [props.r0 ?? 0.5, props.h ?? 1, props.seg ?? 24]);
+export const Cp = (props: MatP & XfP & { r0?: number; len?: number }) => useMesh(props, "capsule", THREE.CapsuleGeometry, [props.r0 ?? 0.1, props.len ?? 0.5, 6, 14]);
 export const Tr = (props: MatP & XfP & { R?: number; r0?: number; seg?: number }) =>
-  mesh(props, <torusGeometry args={[props.R ?? 0.5, props.r0 ?? 0.05, 12, props.seg ?? 32]} />);
-export const Pl = (props: MatP & XfP & { w?: number; h?: number }) => mesh({ ...props, cast: props.cast ?? false }, <planeGeometry args={[props.w ?? 1, props.h ?? 1]} />);
+  useMesh(props, "torus", THREE.TorusGeometry, [props.R ?? 0.5, props.r0 ?? 0.05, 12, props.seg ?? 32]);
+export const Pl = (props: MatP & XfP & { w?: number; h?: number }) => useMesh({ ...props, cast: props.cast ?? false }, "plane", THREE.PlaneGeometry, [props.w ?? 1, props.h ?? 1]);
 
 /** Group with Vec3 shorthand */
 export function G({ p, r, s, children, name }: XfP) {

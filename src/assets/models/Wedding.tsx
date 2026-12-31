@@ -38,11 +38,13 @@ export function Blossoms({ pts, size = 0.05, palette, seed = 1, flat = true }: {
       m.setColorAt(i, c);
     });
     m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    m.computeBoundingBox();
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [pts, size, palette, seed]);
   if (!pts.length) return null;
   return (
-    <instancedMesh key={pts.length + palette.join("")} ref={ref} args={[undefined, undefined, pts.length]} castShadow frustumCulled={false}>
+    <instancedMesh key={pts.length + palette.join("")} ref={ref} args={[undefined, undefined, pts.length]} castShadow>
       <icosahedronGeometry args={[1, 1]} />
       <meshStandardMaterial roughness={0.8} flatShading={flat} />
     </instancedMesh>
@@ -434,18 +436,66 @@ export function Tent({ o }: { o: SceneObj }) {
 }
 
 /* --------------------------------- Banquet -------------------------------- */
-export function Chiavari({ color }: { color: string }) {
+// Keep each chair independently selectable while drawing its repeated parts
+// together. A banquet owns the entire ring and can batch across seats.
+export function Chiavari({ color, seats = 1, radius = 0 }: { color: string; seats?: number; radius?: number }) {
+  const legs = useRef<THREE.InstancedMesh>(null);
+  const wood = useRef<THREE.InstancedMesh>(null);
+  const fabric = useRef<THREE.InstancedMesh>(null);
+  const back = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const part = new THREE.Object3D();
+    const seat = new THREE.Object3D();
+    const legColor = new THREE.Color(color === "#f4f0e6" ? "#e8dcc0" : "#222");
+    const postColor = new THREE.Color("#e8dcc0");
+    for (let i = 0; i < seats; i++) {
+      const angle = i * 2 * Math.PI / seats;
+      seat.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+      seat.rotation.y = radius ? angle + Math.PI : 0;
+      seat.updateMatrix();
+      const place = (mesh: THREE.InstancedMesh, index: number, p: P3, size: P3) => {
+        part.position.set(...p);
+        part.scale.set(...size);
+        part.updateMatrix();
+        mesh.setMatrixAt(index, part.matrix.premultiply(seat.matrix));
+      };
+      place(wood.current!, i, [0, 0.44, 0], [0.4, 0.05, 0.4]);
+      place(fabric.current!, i, [0, 0.48, 0], [0.36, 0.035, 0.36]);
+      place(back.current!, i * 2, [0, 0.96, -0.19], [0.4, 0.05, 0.03]);
+      place(back.current!, i * 2 + 1, [0, 0.8, -0.19], [0.3, 0.14, 0.015]);
+      let index = i * 6;
+      for (const x of [-0.17, 0.17]) {
+        for (const z of [-0.17, 0.17]) {
+          place(legs.current!, index, [x, 0.21, z], [1, 0.42, 1]);
+          legs.current!.setColorAt(index++, legColor);
+        }
+        place(legs.current!, index, [x, 0.72, -0.19], [1, 0.5, 1]);
+        legs.current!.setColorAt(index++, postColor);
+      }
+    }
+    for (const m of [legs.current!, wood.current!, fabric.current!, back.current!]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.computeBoundingSphere();
+      m.computeBoundingBox();
+    }
+  }, [color, radius, seats]);
   return (
-    <G>
-      <Bx size={[0.4, 0.05, 0.4]} p={[0, 0.44, 0]} color="#7b4f34" rough={0.6} />
-      <Bx size={[0.36, 0.035, 0.36]} p={[0, 0.48, 0]} color={color} rough={0.9} />
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <Cy key={`${sx}${sz}`} r0={0.014} h={0.42} p={[sx * 0.17, 0.21, sz * 0.17]} color={color === "#f4f0e6" ? "#e8dcc0" : "#222"} metal={0.3} rough={0.5} seg={6} />))}
-      {[-1, 1].map((s) => (
-        <Cy key={s} r0={0.014} h={0.5} p={[s * 0.17, 0.72, -0.19]} color="#e8dcc0" metal={0.3} rough={0.5} seg={6} />
-      ))}
-      <Bx size={[0.4, 0.05, 0.03]} p={[0, 0.96, -0.19]} color="#e8dcc0" rough={0.5} />
-      <Bx size={[0.3, 0.14, 0.015]} p={[0, 0.8, -0.19]} color="#e8dcc0" rough={0.5} />
-    </G>
+    <group key={seats}>
+      <instancedMesh ref={legs} args={[undefined, undefined, seats * 6]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.014, 0.014, 1, 6]} />
+        <meshStandardMaterial metalness={0.3} roughness={0.5} />
+      </instancedMesh>
+      <instancedMesh ref={wood} args={[undefined, undefined, seats]} castShadow receiveShadow>
+        <boxGeometry /><meshStandardMaterial color="#7b4f34" roughness={0.6} />
+      </instancedMesh>
+      <instancedMesh ref={fabric} args={[undefined, undefined, seats]} castShadow receiveShadow>
+        <boxGeometry /><meshStandardMaterial color={color} roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={back} args={[undefined, undefined, seats * 2]} castShadow receiveShadow>
+        <boxGeometry /><meshStandardMaterial color="#e8dcc0" roughness={0.5} />
+      </instancedMesh>
+    </group>
   );
 }
 
@@ -468,15 +518,13 @@ export function Banquet({ o }: { o: SceneObj }) {
       <Cy r0={R} h={0.04} p={[0, 0.75, 0]} seg={40} color="#ffffff" rough={0.9} />
       <Cy rt={R + 0.01} rb={R + 0.05} h={0.74} p={[0, 0.37, 0]} seg={40} color={o.color} rough={0.85} />
       <Cy r0={R - 0.04} h={0.012} p={[0, 0.775, 0]} seg={40} color={o.color} rough={0.85} />
+      <Chiavari color={chair} seats={n} radius={R + 0.34} />
       {Array.from({ length: n }, (_, i) => {
         const a = (i / n) * Math.PI * 2;
         const sx = Math.sin(a);
         const sz = Math.cos(a);
         return (
           <G key={i}>
-            <G p={[sx * (R + 0.34), 0, sz * (R + 0.34)]} r={[0, a + Math.PI, 0]}>
-              <Chiavari color={chair} />
-            </G>
             {!!p.settings && (
               <G p={[sx * (R - 0.28), 0.78, sz * (R - 0.28)]} r={[0, a, 0]}>
                 <Cy rt={0.13} rb={0.09} h={0.014} color="#f4f4f1" rough={0.2} />

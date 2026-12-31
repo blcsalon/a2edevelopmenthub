@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { useMemo } from "react";
+import { useShared } from "./shared";
 import { rng } from "../utils/math";
 
 export type TexKind =
@@ -379,12 +379,12 @@ export function baseTexture(kind: TexKind) {
 export function useTex(kind: TexKind, rx = 1, ry = 1) {
   const qx = Math.max(0.05, Math.round(rx * 8) / 8);
   const qy = Math.max(0.05, Math.round(ry * 8) / 8);
-  return useMemo(() => {
+  return useShared(`texture:${kind}:${qx}:${qy}`, () => {
     const t = baseTexture(kind).clone();
     t.repeat.set(qx, qy);
     t.needsUpdate = true;
     return t;
-  }, [kind, qx, qy]);
+  });
 }
 
 /* ---------------- building facades ---------------- */

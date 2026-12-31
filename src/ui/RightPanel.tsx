@@ -328,6 +328,7 @@ const TOD = [
 ];
 
 function SceneSettings() {
+  const quality = useStore(s => s.quality);
   const s = useStore((x) => x.settings);
   const guides = useStore((x) => x.guides);
   const snap = useStore((x) => x.snap);
@@ -336,6 +337,13 @@ function SceneSettings() {
   const st = useStore.getState();
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
+      <Section title="Viewport">
+        <Row label="Preview">
+          <Select value={quality} onChange={v => st.set({ quality: v as typeof quality })}
+            options={["Auto", "Performance", "Balanced", "High", "Ultra"].map(value => ({ value, label: value }))} />
+        </Row>
+        <p className="text-xs text-zinc-400">Preview resolution and sun shadows only. Exports use High or better.</p>
+      </Section>
       <Section title="Environment">
         <Row label="Floor">
           <Select value={s.floor} onChange={(v) => st.setSettings({ floor: v as FloorKind })} options={FLOORS} />

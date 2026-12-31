@@ -1,3 +1,4 @@
+import type { Quality } from "./scene/quality";
 import { create } from "zustand";
 import * as THREE from "three";
 import type {
@@ -60,6 +61,7 @@ export interface Store {
   shots: Shot[];
   activeCameraId: string | null;
 
+  quality: Quality;
   view: ViewMode;
   gizmo: GizmoMode;
   snap: { on: boolean; move: number; rot: number; scl: number };
@@ -215,6 +217,7 @@ export const useStore = create<Store>((set, get) => ({
   shots: init.shots ?? [],
   activeCameraId: init.activeCameraId ?? null,
 
+  quality: "Auto",
   view: "persp",
   gizmo: "translate",
   snap: { on: false, move: 0.25, rot: 15, scl: 0.1 },
@@ -576,6 +579,7 @@ export const useStore = create<Store>((set, get) => ({
     get().snapshot();
     set({
       objects: [],
+      frameToken: get().frameToken + 1,
       templateId: undefined,
       settings: { ...DEFAULT_SETTINGS },
       shots: [],

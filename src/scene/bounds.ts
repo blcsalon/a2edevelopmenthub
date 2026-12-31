@@ -10,6 +10,12 @@ export function computeBounds(root: THREE.Object3D, out: THREE.Box3) {
     if (!o.visible || o.userData.noBounds) return;
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && mesh.geometry && !(mesh as any).isSprite) {
+      if (mesh instanceof THREE.InstancedMesh) {
+        if (!mesh.boundingBox) mesh.computeBoundingBox();
+        if (mesh.boundingBox) out.union(_bb.copy(mesh.boundingBox).applyMatrix4(mesh.matrixWorld));
+        o.children.forEach(walk);
+        return;
+      }
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
       if (mesh.geometry.boundingBox && mesh.geometry.boundingBox.min.x < Infinity) {
         _bb.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);

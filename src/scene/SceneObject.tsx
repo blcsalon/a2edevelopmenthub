@@ -1,6 +1,7 @@
 import { Component, memo, useLayoutEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { SceneObj } from "../types";
+import { retainModelResources } from "../assets/shared";
 import { MODEL_COMPONENTS } from "../assets/registry";
 import { useStore } from "../store";
 import { liveMap, objectRegistry } from "./live";
@@ -29,7 +30,7 @@ export const SceneObject = memo(function SceneObject({ obj }: { obj: SceneObj })
   const ref = useRef<THREE.Group>(null);
   const Comp = MODEL_COMPONENTS[obj.model];
   const select = useStore((s) => s.select);
-  const view = useStore((s) => s.view);
+  const hideRig = useStore((s) => obj.model === "cinecam" && s.view === "camera");
   useLayoutEffect(() => {
     const g = ref.current;
     if (!g) return;
@@ -43,12 +44,15 @@ export const SceneObject = memo(function SceneObject({ obj }: { obj: SceneObj })
       liveMap.delete(obj.id);
     };
   }, [obj.id]);
+  useLayoutEffect(() => {
+    if (ref.current && obj.model !== "proc") return retainModelResources(ref.current);
+  }, [obj]);
   if (!Comp) return null;
   return (
     <group
       ref={ref}
       // Hide physical camera rigs only in the camera output view; keep them visible for scene layout in other views.
-      visible={obj.visible && (obj.model !== "cinecam" || view !== "camera")}
+      visible={obj.visible && !hideRig}
       onClick={(e) => {
         e.stopPropagation();
         if (useStore.getState().dragging) return;

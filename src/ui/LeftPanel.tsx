@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { retainModelResources } from "../assets/shared";
+import { Suspense, useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -25,6 +26,9 @@ function PreviewModel({ asset }: { asset: AssetDef }) {
     frames.current = 0;
   }, [asset.id]);
   const Comp = MODEL_COMPONENTS[asset.model];
+  useLayoutEffect(() => {
+    if (inner.current && asset.model !== "proc") return retainModelResources(inner.current);
+  }, [asset]);
   useFrame(() => {
     const o = outer.current;
     const i = inner.current;
@@ -248,7 +252,22 @@ function Outliner() {
 
 /* -------------------------------- scenes -------------------------------- */
 function Scenes() {
-  const loadTemplate = useStore((s) => s.loadTemplate);
+  const pending = useRef(0);
+  const [loading, setLoading] = useState("");
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+  const loadTemplate = (id: string, label: string) => {
+    cancelAnimationFrame(pending.current);
+    setLoading(label);
+    // Give the browser a paint before synchronous model construction. The
+    // newest request wins if multiple template buttons are clicked together.
+    const token = useStore.getState().frameToken;
+    pending.current = requestAnimationFrame(() => {
+      pending.current = requestAnimationFrame(() => {
+        if (token === useStore.getState().frameToken) useStore.getState().loadTemplate(id);
+        pending.current = requestAnimationFrame(() => setLoading(""));
+      });
+    });
+  };
   const newScene = useStore((s) => s.newScene);
   const name = useStore((s) => s.settings.name);
   return (
@@ -258,6 +277,7 @@ function Scenes() {
         <br />
         Your work is auto-saved in this browser. Load a template to see keyframed cameras, lighting and a full shot list.
       </div>
+      {loading && <div role="status" className="sticky top-0 z-20 rounded bg-amber-400 p-3 text-xs font-semibold text-black">Loading {loading}?</div>}
       {ALL_TEMPLATES.map((t) => (
         <div key={t.id} className="group rounded-lg border border-[#222936] bg-[#12161d] p-3 transition-colors hover:border-amber-400/40">
           <div className="flex items-start gap-3">
@@ -275,7 +295,7 @@ function Scenes() {
               </div>
             </div>
           </div>
-          <Btn variant="primary" className="mt-2.5 w-full" onClick={() => loadTemplate(t.id)}>
+          <Btn variant="primary" className="mt-2.5 w-full" onClick={() => loadTemplate(t.id, t.name)}>
             Load scene
           </Btn>
         </div>

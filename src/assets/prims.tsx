@@ -1,3 +1,4 @@
+import { primitiveShapes } from "../scene/previewBatches";
 import { createContext, useContext, useEffect, useRef, type ReactNode, type Ref } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
@@ -52,6 +53,7 @@ export function Mat({ color = "#888", rough = 0.7, metal = 0, emissive, ei = 1, 
 
 function useMesh(props: MatP & XfP, kind: string, Geometry: new (a: number, b: number, c?: number, d?: number) => THREE.BufferGeometry, args: [number, number, number?, number?]) {
   const geometry = useShared(kind + ":" + args.join(","), () => new Geometry(...args));
+  primitiveShapes.add(geometry);
   const { color = "#888", rough = 0.7, metal = 0, emissive, ei = 1, opacity = 1, map, side, flat, emap } = props;
   const material = useShared(JSON.stringify([color, rough, metal, emissive, ei, opacity, map?.uuid, side, flat, emap?.uuid]), () =>
     new THREE.MeshStandardMaterial({

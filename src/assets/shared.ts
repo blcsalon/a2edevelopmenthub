@@ -11,6 +11,7 @@ const owners = new WeakMap<Resource, number>();
 // Fiber disposes JSX children, but not buffers passed as geometry props or
 // textures attached to materials. Record them before React detaches children.
 export function retainModelResources(root: THREE.Object3D) {
+  const scanned = new Set<THREE.Material>();
   const owned = new Set<Resource>();
   const add = (r: Resource) => { if (!shared.has(r)) owned.add(r); };
   root.traverse(node => {
@@ -18,6 +19,9 @@ export function retainModelResources(root: THREE.Object3D) {
     if (mesh.geometry && !("__r3f" in mesh.geometry) && !("isSprite" in node)) add(mesh.geometry);
     if (!mesh.material) return;
     for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      // Shared furniture and foliage can reference one material hundreds of times.
+      if (scanned.has(mat)) continue;
+      scanned.add(mat);
       if (!("__r3f" in mat)) add(mat);
       for (const value of Object.values(mat)) {
         if (value instanceof THREE.Texture && !value.isRenderTargetTexture) add(value);

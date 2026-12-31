@@ -8,7 +8,8 @@ import { SceneObject } from "./SceneObject";
 import { computeBounds } from "./bounds";
 import { getLive, helperRegistry, objectRegistry, renderApi, viewApi } from "./live";
 import { cameraForView, orthoCams, persp, shotCam, viewTargets } from "./viewCams";
-import { presets, renderPreview, sizeSun } from "./quality";
+import { PreviewBatches } from "./previewBatches";
+import { adaptiveProfile, slowWindow, presets, renderPreview, sizeSun } from "./quality";
 import { PlaybackClock } from "./playback";
 import { sampleObject } from "../anim";
 import { retainModelResources } from "../assets/shared";
@@ -198,7 +199,10 @@ function ViewManager() {
       maxZoom={500}
       zoomSpeed={0.9}
       onChange={(e: any) => {
-        if (view !== "camera" && e?.target?.target) viewTargets[view].copy(e.target.target);
+        if (view !== "camera" && e?.target?.target) {
+          viewTargets[view].copy(e.target.target);
+          orbitUntil = performance.now() + 650;
+        }
       }}
     />
   );
@@ -412,32 +416,39 @@ function configureShotCam(cam: THREE.PerspectiveCamera, obj: SceneObj, group: TH
   cam.updateMatrixWorld(true);
 }
 
+let orbitUntil = 0;
+
 function RenderLoop() {
+  const batches = useMemo(() => new PreviewBatches(), []);
+  useEffect(() => () => batches.dispose(), [batches]);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const budget = useRef({ token: -1, frames: 0, seconds: 0, slow: false, lastShadow: 0, resolution: 0 });
+  const budget = useRef({ token: -1, activeUntil: 0, frames: 0, seconds: 0, slow: false, lastShadow: 0, resolution: 0 });
   useFrame((state, delta) => {
     const st = useStore.getState();
     const b = budget.current;
     if (b.token !== st.frameToken) {
       b.token = st.frameToken;
-      b.slow = st.objects.length > 60;
+      batches.dispose();
+      b.slow = false;
+      b.activeUntil = performance.now() + 1200;
       b.seconds = b.frames = b.lastShadow = b.resolution = 0;
     }
-    if (delta < 0.5 && !document.hidden) {
+    const now = performance.now();
+    if (st.dragging || st.playing) b.activeUntil = now + 850;
+    const active = now < Math.max(orbitUntil, b.activeUntil);
+    if (st.quality === "Auto" && !st.recording && delta < 0.5 && !document.hidden) {
       b.seconds += delta;
       if (++b.frames === 60) {
-        if (b.seconds > 3) b.slow = true;
-        if (b.seconds < 1.35) b.slow = false;
+        b.slow = slowWindow(b.slow, b.seconds);
         b.seconds = b.frames = 0;
       }
     }
-    const preview = st.quality === "Auto" ? (b.slow ? presets.Performance : presets.Balanced) : presets[st.quality];
+    const preview = st.quality === "Auto" ? adaptiveProfile(b.slow, active, st.objects.length > 60) : presets[st.quality];
     const capture = st.recording || renderApi.queue.some(job => job.time === undefined);
     const profile = capture && preview !== presets.Ultra ? presets.High : preview;
     const dpr = Math.min(profile.dpr, Math.max(1, window.devicePixelRatio));
     if (gl.getPixelRatio() !== dpr) gl.setPixelRatio(dpr);
-    const now = performance.now();
     gl.shadowMap.autoUpdate = false;
     if (b.resolution !== profile.shadow || b.lastShadow === 0 || st.dragging ||
         profile.interval === 1 || now - b.lastShadow >= profile.interval * 1000 / 30 || renderApi.queue.length) {
@@ -509,11 +520,11 @@ function RenderLoop() {
       setHelpers(false);
       configureShotCam(shotCam, camObj, camGroup, W, H, st.guides.overscan ? 0.07 : 0);
       camGroup.visible = false;
-      renderPreview(gl, scene, shotCam, profile === presets.Performance);
+      renderPreview(gl, scene, shotCam, profile === presets.Performance, batches);
       camGroup.visible = st.view !== "camera" && camObj.visible;
     } else {
       setHelpers(st.showHelpers);
-      renderPreview(gl, scene, st.view === "camera" ? persp : state.camera, profile === presets.Performance);
+      renderPreview(gl, scene, st.view === "camera" ? persp : state.camera, profile === presets.Performance, batches);
     }
 
     if (st.pip && st.view !== "camera" && camObj && camGroup) {

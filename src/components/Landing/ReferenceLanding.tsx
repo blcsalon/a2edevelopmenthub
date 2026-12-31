@@ -708,6 +708,7 @@ export function ReferenceLanding() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/playground" className="a2e-cta rounded-full bg-[#d4ff4f] px-6 py-3.5 text-[11px] font-bold text-[#11140a] hover:bg-white">Try the demo ↗</Link>
                 <Link href="/models" className="rounded-full border border-white/35 bg-black/20 px-6 py-3.5 text-[11px] font-semibold backdrop-blur transition hover:border-white">Explore models</Link>
+                <Link href="/previz" className="rounded-full border border-white/35 bg-black/20 px-6 py-3.5 text-[11px] font-semibold backdrop-blur transition hover:border-white">Open Previz Studio</Link>
               </div>
               <p className="mt-4 text-[10px] text-white/45">Demo runs are simulated. Real generations are billed by your selected provider.</p>
             </div>

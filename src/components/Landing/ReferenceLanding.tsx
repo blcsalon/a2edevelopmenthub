@@ -791,7 +791,7 @@ export function ReferenceLanding() {
         <div className="mx-auto max-w-[1150px]">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div><p className="mb-5 text-[9px] uppercase tracking-[.24em] text-[#d4ff4f]">Know before you run</p><h2 id="prices-title" className="max-w-[720px] text-[clamp(2.7rem,5.8vw,5.8rem)] font-medium leading-[.93] tracking-[-.08em]">Your film’s exact price.<br /><span className="text-white/35">Told before you pay.</span></h2></div>
-            <p className="max-w-[280px] text-[12px] leading-6 text-white/45">Choose a video model and film length. The duration control follows that model’s registered maximum.</p>
+            <p className="max-w-[280px] text-[12px] leading-6 text-white/45">Choose a video model and film length. The duration control follows that model’s registered maximum. <Link href="/pricing" className="text-[#e2ff8b] underline underline-offset-4">View pricing</Link></p>
           </div>
           <div className="mt-12 rounded-2xl border border-white/10 bg-[#111412] p-5 sm:p-9">
             <div className="grid gap-6 md:grid-cols-[1fr_1fr_1fr]">

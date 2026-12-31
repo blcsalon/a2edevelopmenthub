@@ -39,6 +39,13 @@ function AnimationDriver() {
         if (sh && sh.cameraId !== s.activeCameraId) useStore.setState({ activeCameraId: sh.cameraId });
       }
     }
+    applyTransforms(s, t);
+  }, -2);
+  return null;
+}
+
+// Thumbnail sampling does not seek the editor, change cameras or touch history.
+function applyTransforms(s: ReturnType<typeof useStore.getState>, t: number) {
     for (const o of s.objects) {
       const live = getLive(o.id);
       sampleObject(o, t, live);
@@ -49,8 +56,6 @@ function AnimationDriver() {
       g.quaternion.copy(live.quaternion);
       g.scale.copy(live.scale);
     }
-  }, -2);
-  return null;
 }
 
 /* -------------------------------- cameras -------------------------------- */
@@ -209,7 +214,6 @@ function Gizmo() {
         rotationSnap={snap.on ? rad(snap.rot) : null}
         scaleSnap={snap.on ? snap.scl : null}
         onMouseDown={() => {
-          useStore.getState().snapshot();
           useStore.setState({ dragging: true });
         }}
         onMouseUp={() => {
@@ -408,6 +412,7 @@ function RenderLoop() {
           job.resolve(null);
           continue;
         }
+        if (job.time !== undefined) applyTransforms(st, job.time);
         const asp = frameAspect(obj.params.aspect as string);
         const r = fitRect(W, H, asp, 0);
         setHelpers(false);
@@ -417,7 +422,11 @@ function RenderLoop() {
         gl.setScissorTest(true);
         gl.setViewport(r.x, by, r.w, r.h);
         gl.setScissor(r.x, by, r.w, r.h);
-        gl.render(scene, shotCam);
+        try {
+          gl.render(scene, shotCam);
+        } finally {
+          if (job.time !== undefined) applyTransforms(st, st.time);
+        }
         gl.setScissorTest(false);
         gl.setViewport(0, 0, W, H);
         grp.visible = st.view !== "camera" && obj.visible;

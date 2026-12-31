@@ -188,7 +188,7 @@ export default function App() {
     };
     syncCameraToPlayhead();
     return useStore.subscribe((state, previous) => {
-      if (state.time !== previous.time || state.shots !== previous.shots) syncCameraToPlayhead();
+      if (state.time !== previous.time && state.frameToken === previous.frameToken && state.past === previous.past) syncCameraToPlayhead();
     });
   }, []);
   const leftOpen = useStore((s) => s.leftOpen);

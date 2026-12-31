@@ -24,10 +24,10 @@ export const viewApi = {
 };
 
 export const renderApi = {
-  queue: [] as { cameraId: string | null; width: number; resolve: (url: string | null) => void }[],
-  capture(cameraId: string | null, width = 480): Promise<string | null> {
+  queue: [] as { cameraId: string | null; width: number; time?: number; resolve: (url: string | null) => void }[],
+  capture(cameraId: string | null, width = 480, time?: number): Promise<string | null> {
     return new Promise((resolve) => {
-      renderApi.queue.push({ cameraId, width, resolve });
+      renderApi.queue.push({ cameraId, width, time, resolve });
     });
   },
 };

@@ -108,6 +108,7 @@ export interface Store {
   clearKeys: (id: string) => void;
 
   addShot: (p?: Partial<Shot>) => string;
+  cacheThumbnail: (shot: Shot, url: string) => void;
   updateShot: (id: string, patch: Partial<Shot>) => void;
   removeShot: (id: string) => void;
   moveShot: (id: string, dir: -1 | 1) => void;
@@ -280,6 +281,8 @@ export const useStore = create<Store>((set, get) => ({
     };
     set({
       ...prev,
+      time: Math.min(s.time, prev.duration),
+      frameToken: s.frameToken + Number(prev.templateId !== s.templateId),
       past: s.past.slice(0, -1),
       future: [cur, ...s.future],
       selectedId: prev.objects.some((o) => o.id === s.selectedId) ? s.selectedId : null,
@@ -300,6 +303,8 @@ export const useStore = create<Store>((set, get) => ({
     };
     set({
       ...next,
+      time: Math.min(s.time, next.duration),
+      frameToken: s.frameToken + Number(next.templateId !== s.templateId),
       past: [...s.past, cur],
       future: s.future.slice(1),
       selectedId: next.objects.some((o) => o.id === s.selectedId) ? s.selectedId : null,
@@ -364,7 +369,7 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   setTransform: (id, patch) => {
-    get().snapshot("tf" + id);
+    get().snapshot("tf" + id + Object.keys(patch).join(","));
     set((s) => ({
       objects: s.objects.map((o) => {
         if (o.id !== id) return o;
@@ -389,6 +394,7 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   setActiveCamera: (id) => {
+    if (get().activeCameraId === id) return;
     get().snapshot();
     set({ activeCameraId: id });
   },
@@ -484,6 +490,12 @@ export const useStore = create<Store>((set, get) => ({
     };
     set({ shots: [...s.shots, shot] });
     return id;
+  },
+  // Derived images must never create a user edit or invalidate redo. Identity
+  // also rejects a capture completed after the shot was replaced or edited.
+  cacheThumbnail: (shot, url) => {
+    if (!get().shots.includes(shot)) return;
+    set((s) => ({ shots: s.shots.map(x => x === shot ? { ...x, thumb: url } : x) }));
   },
   updateShot: (id, patch) => {
     get().snapshot("sh" + id);

@@ -440,11 +440,9 @@ export async function refreshThumb(shotId: string) {
   const st = useStore.getState();
   const sh = st.shots.find((x) => x.id === shotId);
   if (!sh) return;
-  const prev = st.time;
-  st.setTime(sh.start + 0.001);
-  const url = await Promise.race([renderApi.capture(sh.cameraId ?? st.activeCameraId, 520), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
-  useStore.getState().setTime(prev);
-  if (url) useStore.getState().updateShot(shotId, { thumb: url });
+  if (st.playing || st.dragging) return;
+  const url = await Promise.race([renderApi.capture(sh.cameraId ?? st.activeCameraId, 520, sh.start + 0.001), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
+  if (url && useStore.getState().objects === st.objects) st.cacheThumbnail(sh, url);
 }
 
 function Shots() {

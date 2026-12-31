@@ -8,6 +8,7 @@ import { SceneObject } from "./SceneObject";
 import { computeBounds } from "./bounds";
 import { getLive, helperRegistry, objectRegistry, renderApi, viewApi } from "./live";
 import { cameraForView, orthoCams, persp, shotCam, viewTargets } from "./viewCams";
+import { PlaybackClock } from "./playback";
 import { sampleObject } from "../anim";
 import { Helper, noRaycast } from "../assets/prims";
 import { useTex, type TexKind } from "../assets/textures";
@@ -21,25 +22,36 @@ const _b = new THREE.Box3();
 
 /* --------------------------- animation + playback ------------------------ */
 function AnimationDriver() {
-  useFrame((_, delta) => {
+  const clock = useMemo(() => new PlaybackClock(), []);
+  const writing = useRef(false);
+  useLayoutEffect(() => {
+    const reset = () => clock.reset(useStore.getState().time, performance.now());
+    reset();
+    const unsubscribe = useStore.subscribe((s, prev) => {
+      if (!writing.current && (s.playing !== prev.playing || s.time !== prev.time ||
+          s.duration !== prev.duration || s.loop !== prev.loop)) reset();
+    });
+    // Preview freezes while hidden. Real-time recording retains wall-clock time.
+    const onVisibility = () => {
+      if (!useStore.getState().recording) reset();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [clock]);
+  useFrame(() => {
     const s = useStore.getState();
-    let t = s.time;
-    if (s.playing) {
-      t += Math.min(delta, 0.1);
-      if (t >= s.duration) {
-        if (s.loop) t = t % s.duration;
-        else {
-          t = s.duration;
-          useStore.setState({ playing: false });
-        }
-      }
-      useStore.setState({ time: t });
-      if (s.autoCut && s.shots.length) {
-        const sh = s.shots.find((x) => x.cameraId && t >= x.start && t < x.end);
-        if (sh && sh.cameraId !== s.activeCameraId) useStore.setState({ activeCameraId: sh.cameraId });
+    if (s.playing && (!document.hidden || s.recording)) {
+      writing.current = true;
+      try {
+        useStore.setState(clock.sample(performance.now(), s.duration, s.loop));
+      } finally {
+        writing.current = false;
       }
     }
-    applyTransforms(s, t);
+    applyTransforms(s, useStore.getState().time);
   }, -2);
   return null;
 }

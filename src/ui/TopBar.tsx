@@ -126,6 +126,7 @@ export default function TopBar() {
       document.querySelector(".previz-studio")?.classList.remove("previz-exporting");
       useStore.setState({
         playing: previous.playing,
+        recording: false,
         view: previous.view,
         loop: previous.loop,
         time: previous.time,
@@ -177,6 +178,7 @@ export default function TopBar() {
         time: 0,
         loop: false,
         playing: false,
+        recording: true,
         guides: { thirds: false, center: false, safe: false, mask: false, info: false, overscan: false },
         pip: false,
         showHelpers: false,

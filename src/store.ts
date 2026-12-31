@@ -80,6 +80,7 @@ export interface Store {
   duration: number;
   fps: number;
   playing: boolean;
+  recording: boolean;
   loop: boolean;
   autoCut: boolean;
 
@@ -234,6 +235,7 @@ export const useStore = create<Store>((set, get) => ({
   duration: init.duration ?? 12,
   fps: 24,
   playing: false,
+  recording: false,
   loop: true,
   autoCut: false,
 
